@@ -1,0 +1,44 @@
+/* Design tokens: fonts, sizes, spacing, shapes and motion used by the whole site.
+   Change a value here and it changes everywhere.
+   COLOURS are not here: they live in themes.css, one block per theme. */
+
+@font-face {
+  font-family: "Big Shoulders";
+  src: url("../assets/fonts/big-shoulders-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("../assets/fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  /* Type. Display = condensed scoreboard lettering; text = everything you read. */
+  --font-display: "Big Shoulders", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-text: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --size-xs: 0.75rem;
+  --size-sm: 0.8125rem;
+  --size-md: 0.9375rem;
+  --size-lg: 1.125rem;
+  --size-xl: 1.5rem;
+  --size-2xl: 2.25rem;
+  --size-hero: clamp(2.75rem, 1.6rem + 5vw, 5.5rem);
+
+  /* Spacing (4px steps) */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem;
+  --s5: 1.5rem;  --s6: 2rem;   --s7: 3rem;    --s8: 4rem;
+
+  /* Shape */
+  --radius-sm: 4px;      /* chips, inputs */
+  --radius-md: 8px;      /* buttons */
+  --radius-lg: 14px;     /* panels */
+  --rail-width: 13.5rem;
+
+  /* Motion (M4 builds on these) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 120ms;
+  --medium: 240ms;
+}

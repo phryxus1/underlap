@@ -1,0 +1,211 @@
+/* Colour themes. One block per theme; the <html data-theme="..."> attribute picks one.
+
+   HOW TO CHANGE THE LOOK
+   - Switch theme: use the palette button at the top right of the site.
+   - Change the default for a fresh browser: config.json -> "appearance" -> "theme".
+   - Tweak a theme: edit the colours in its block below and reload the page.
+   - Add your own:
+       1. copy a whole block, rename it  [data-theme="mytheme"]
+       2. change the colours
+       3. add  { id: "mytheme", label: "My theme" }  to THEMES in js/lib/theme.js
+     The picker draws its preview from the block itself, so nothing else is needed.
+
+   What each colour is for:
+     --bg page background · --surface panels · --surface-raised hover, inputs, table headers
+     --line / --line-strong hairlines · --text / --text-muted / --text-faint text
+     --accent the one highlight colour (buttons, active items, key numbers) · --accent-ink text on it
+     --accent-soft a faint wash of the accent · --good / --bad / --warn / --info meaning colours
+     --fdr-1..5 fixture difficulty, easy to hard (with -ink text colours) · --pos-1..4 GKP, DEF, MID, FWD
+*/
+
+/* Floodlight (default): a pitch at night. Petrol green, chalk white, floodlight amber. */
+:root, [data-theme="floodlight"] {
+  color-scheme: dark;
+  --bg: #0d2229;
+  --surface: #12303a;
+  --surface-raised: #183c47;
+  --line: rgba(233, 240, 232, 0.13);
+  --line-strong: rgba(233, 240, 232, 0.28);
+  --text: #e9f0e8;
+  --text-muted: #9bb4b3;
+  --text-faint: #6f8c8e;
+  --accent: #ffb23e;
+  --accent-ink: #231500;
+  --accent-soft: rgba(255, 178, 62, 0.14);
+  --good: #63dcae;
+  --bad: #ff8073;
+  --warn: #f08a4b;
+  --info: #86c8ff;
+  --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
+
+  --fdr-1: #2fbf8a; --fdr-1-ink: #04241a;
+  --fdr-2: #8fdcb9; --fdr-2-ink: #06281d;
+  --fdr-3: #2a4a55; --fdr-3-ink: #e9f0e8;
+  --fdr-4: #f2a28d; --fdr-4-ink: #3a0d04;
+  --fdr-5: #e0503f; --fdr-5-ink: #ffffff;
+
+  --pos-1: #ffcf70;
+  --pos-2: #7fc4ff;
+  --pos-3: #63dcae;
+  --pos-4: #ff9d8f;
+}
+
+/* Chalk: the same idea in daylight. */
+[data-theme="chalk"] {
+  color-scheme: light;
+  --bg: #edf1ea;
+  --surface: #fbfcf9;
+  --surface-raised: #ffffff;
+  --line: rgba(13, 42, 50, 0.13);
+  --line-strong: rgba(13, 42, 50, 0.3);
+  --text: #0d2a32;
+  --text-muted: #4d6a70;
+  --text-faint: #7b9296;
+  --accent: #f5a524;
+  --accent-ink: #231500;
+  --accent-soft: rgba(245, 165, 36, 0.2);
+  --good: #0b7a55;
+  --bad: #c2382a;
+  --warn: #c2600f;
+  --info: #1c6fb5;
+  --shadow: 0 18px 40px -26px rgba(13, 42, 50, 0.35);
+
+  --fdr-1: #2fbf8a; --fdr-1-ink: #04241a;
+  --fdr-2: #a6e3c6; --fdr-2-ink: #06281d;
+  --fdr-3: #dbe3dc; --fdr-3-ink: #0d2a32;
+  --fdr-4: #f2a28d; --fdr-4-ink: #3a0d04;
+  --fdr-5: #d9422f; --fdr-5-ink: #ffffff;
+
+  --pos-1: #b97800;
+  --pos-2: #1c6fb5;
+  --pos-3: #0b7a55;
+  --pos-4: #c2382a;
+}
+
+/* Midnight: deep navy with an ice-blue accent. */
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #0d1222;
+  --surface: #151c33;
+  --surface-raised: #1e2746;
+  --line: rgba(226, 232, 255, 0.12);
+  --line-strong: rgba(226, 232, 255, 0.28);
+  --text: #e8ecfa;
+  --text-muted: #9ba6c9;
+  --text-faint: #6a759c;
+  --accent: #7cc7ff;
+  --accent-ink: #04203a;
+  --accent-soft: rgba(124, 199, 255, 0.14);
+  --good: #6fe0b2;
+  --bad: #ff8a8a;
+  --warn: #ffb057;
+  --info: #b9a6ff;
+  --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.75);
+
+  --fdr-1: #2fbf8a; --fdr-1-ink: #04241a;
+  --fdr-2: #8fdcb9; --fdr-2-ink: #06281d;
+  --fdr-3: #2b365c; --fdr-3-ink: #e8ecfa;
+  --fdr-4: #f2a28d; --fdr-4-ink: #3a0d04;
+  --fdr-5: #e0503f; --fdr-5-ink: #ffffff;
+
+  --pos-1: #ffd27a;
+  --pos-2: #7cc7ff;
+  --pos-3: #6fe0b2;
+  --pos-4: #ff9d9d;
+}
+
+/* Claret: claret and blue, the classic kit pairing. */
+[data-theme="claret"] {
+  color-scheme: dark;
+  --bg: #1d0e17;
+  --surface: #2a1521;
+  --surface-raised: #381d2d;
+  --line: rgba(250, 232, 236, 0.13);
+  --line-strong: rgba(250, 232, 236, 0.3);
+  --text: #f7ecee;
+  --text-muted: #c6a7b1;
+  --text-faint: #96737f;
+  --accent: #8fd3f7;
+  --accent-ink: #082838;
+  --accent-soft: rgba(143, 211, 247, 0.14);
+  --good: #7fe0b5;
+  --bad: #ff9a8a;
+  --warn: #ffb766;
+  --info: #c9b8ff;
+  --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.75);
+
+  --fdr-1: #2fbf8a; --fdr-1-ink: #04241a;
+  --fdr-2: #8fdcb9; --fdr-2-ink: #06281d;
+  --fdr-3: #4a2a3b; --fdr-3-ink: #f7ecee;
+  --fdr-4: #f2a28d; --fdr-4-ink: #3a0d04;
+  --fdr-5: #e0503f; --fdr-5-ink: #ffffff;
+
+  --pos-1: #ffd27a;
+  --pos-2: #8fd3f7;
+  --pos-3: #7fe0b5;
+  --pos-4: #ffa79a;
+}
+
+/* Programme: a printed matchday programme. Off-white paper, navy ink, red accent. */
+[data-theme="programme"] {
+  color-scheme: light;
+  --bg: #f1efe8;
+  --surface: #fbfaf5;
+  --surface-raised: #ffffff;
+  --line: rgba(20, 33, 61, 0.14);
+  --line-strong: rgba(20, 33, 61, 0.32);
+  --text: #14213d;
+  --text-muted: #55607a;
+  --text-faint: #858da1;
+  --accent: #d92f3e;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(217, 47, 62, 0.12);
+  --good: #0b7a55;
+  --bad: #b3261e;
+  --warn: #b85c00;
+  --info: #2457b8;
+  --shadow: 0 18px 40px -26px rgba(20, 33, 61, 0.35);
+
+  --fdr-1: #2fbf8a; --fdr-1-ink: #04241a;
+  --fdr-2: #a6e3c6; --fdr-2-ink: #06281d;
+  --fdr-3: #e0dfd6; --fdr-3-ink: #14213d;
+  --fdr-4: #f2a28d; --fdr-4-ink: #3a0d04;
+  --fdr-5: #c9342a; --fdr-5-ink: #ffffff;
+
+  --pos-1: #a86a00;
+  --pos-2: #2457b8;
+  --pos-3: #0b7a55;
+  --pos-4: #b3261e;
+}
+
+/* Cyber: black glass, signal red, neon edges. Has its own motion (see the end of app.css). */
+[data-theme="cyber"] {
+  color-scheme: dark;
+  --bg: #07060a;
+  --surface: #110d12;
+  --surface-raised: #1b1219;
+  --line: rgba(255, 60, 80, 0.16);
+  --line-strong: rgba(255, 60, 80, 0.38);
+  --text: #f4ecee;
+  --text-muted: #b99aa2;
+  --text-faint: #7d626a;
+  --accent: #ff2e4d;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(255, 46, 77, 0.14);
+  --good: #4cf0b4;
+  --bad: #ff5c6e;
+  --warn: #ffb347;
+  --info: #7ad7ff;
+  --shadow: 0 0 0 1px rgba(255, 46, 77, 0.12), 0 18px 40px -20px rgba(255, 20, 60, 0.35);
+
+  --fdr-1: #18c98a; --fdr-1-ink: #001a10;
+  --fdr-2: #7ee6bd; --fdr-2-ink: #002014;
+  --fdr-3: #2a1a22; --fdr-3-ink: #f4ecee;
+  --fdr-4: #ff8a8a; --fdr-4-ink: #2a0005;
+  --fdr-5: #e0102f; --fdr-5-ink: #ffffff;
+
+  --pos-1: #ffcf5c;
+  --pos-2: #7ad7ff;
+  --pos-3: #4cf0b4;
+  --pos-4: #ff6b81;
+}

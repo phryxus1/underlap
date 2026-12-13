@@ -1,0 +1,49 @@
+{
+  "team_id": 1738,
+  "league_id": 336218,
+
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8000,
+    "open_browser": true
+  },
+
+  "fetch": {
+    "base_url": "https://fantasy.premierleague.com/api/",
+    "user_agent": "Mozilla/5.0 (compatible; Underlap-FPL-planner/0.1; personal low-volume use)",
+    "delay_seconds": 0.5,
+    "timeout_seconds": 20,
+    "retries": 3,
+    "league_max_pages": 4,
+    "rival_squads_max": 50
+  },
+
+  "appearance": {
+    "theme": "floodlight"
+  },
+
+  "planner": {
+    "horizon_default": 6,
+    "horizon_max": 10,
+    "transfer_hit_cost": 4
+  },
+
+  "model": {
+    "defensive_contribution_threshold": { "GKP": null, "DEF": 10, "MID": 12, "FWD": 12 }
+  },
+
+  "heavy_jobs": {
+    "top1k_sample": {
+      "enabled": false,
+      "sample_size": 1000,
+      "min_hours_between_runs": 24
+    }
+  },
+
+  "images": {
+    "kit": "https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_{team_code}-66.webp",
+    "kit_goalkeeper": "https://fantasy.premierleague.com/dist/img/shirts/standard/shirt_{team_code}_1-66.webp",
+    "player_photo": "https://resources.premierleague.com/premierleague25/photos/players/110x140/{code}.png",
+    "team_badge": "https://resources.premierleague.com/premierleague25/badges/{team_code}.svg"
+  }
+}

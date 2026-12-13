@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.tmp
+history/cache/
+.DS_Store
+tools/shots/
+node_modules/
+.wrangler/
+.worker-secrets.json
+.dev.vars
+*.zip

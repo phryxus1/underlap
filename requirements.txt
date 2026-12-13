@@ -1,0 +1,6 @@
+# Installed automatically into .venv/ the first time you run the planner.
+# Keep this list short. Everything here must be free and pure-Python.
+
+# Root certificates for HTTPS. Without it, Python from python.org on a Mac
+# cannot verify fantasy.premierleague.com until "Install Certificates.command" is run.
+certifi>=2024.2.2

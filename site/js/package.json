@@ -1,0 +1,1 @@
+{ "type": "module", "private": true, "description": "Lets node run these browser modules for tests: node --test site/js/tests/" }

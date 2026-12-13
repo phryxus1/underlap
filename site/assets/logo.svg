@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Underlap mark: a wide player's run (dashed) and the run made inside it (amber). -->
+  <path d="M24 27V6" stroke="#9bb4b3" stroke-width="2.5" stroke-dasharray="1 5.2"/>
+  <path d="M7 27c0-10 9-9 9-19" stroke="#ffb23e" stroke-width="3.2"/>
+  <path d="M11.5 11.5 16 7l4.5 4.5" stroke="#ffb23e" stroke-width="3.2"/>
+</svg>
