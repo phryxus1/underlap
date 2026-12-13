@@ -3,12 +3,12 @@
 Read this first if you are continuing the build. It is kept current at every
 checkpoint. The original brief is summarised in "Project brief" at the bottom.
 
-**State (v0.19.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
+**State (v0.20.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
 **phryxus1/underlap**. A GitHub Actions workflow fetches FPL data hourly and publishes `site/` to **GitHub Pages**
 (https://phryxus1.github.io/underlap/, repo made public by the user's choice) and, only if the Cloudflare secrets exist, to a
 Cloudflare Worker (optional; Refresh button and plan sync; edit key for writes); it is confirmed working up to the deploy step, which waits for the user's Cloudflare secrets
 (`SETUP_WEBSITE.md`). Real data to GW15 checked: no page errors, free-transfer estimate matches every real week,
-backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and planner run to GW38 with far weeks faded and the second chip set from GW20. **v0.19.0:** colour review of all 11 pages in all 6 themes with `tools/contrast_check.py` (49 problems fixed, now none), and a parameter sweep of the model (no change worth making; see DECISIONS.md). `following.json` checked against real FPL data (13 Dec). **Next:** only optional items remain (M4 optional polish, model improvements below, Cloudflare checks if the user sets it up). Ask the user which they want.
+backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and planner run to GW38 with far weeks faded and the second chip set from GW20. **v0.20.0:** planner cards show colour-coded fixture chips (`js/lib/difficulty.js`; defenders by clean-sheet chance, attackers by xG; see DECISIONS). **v0.19.0:** colour review of all 11 pages in all 6 themes with `tools/contrast_check.py` (49 problems fixed, now none), and a parameter sweep of the model (no change worth making; see DECISIONS.md). `following.json` checked against real FPL data (13 Dec). **Next:** only optional items remain (M4 optional polish, model improvements below, Cloudflare checks if the user sets it up). Ask the user which they want.
 
 ## Next, in order (the brief's section 4; "continue" = first unchecked)
 

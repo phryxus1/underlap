@@ -13,13 +13,14 @@ import { FixtureMoves } from "../components/fixture-moves.js";
 import { PlanCompare } from "../components/plan-compare.js";
 import { useWatchlist } from "../lib/watchlist.js";
 import { loadSetting, saveSetting } from "../lib/storage.js";
+import { difficultyRater, modeForPosition } from "../lib/difficulty.js";
 
 const SORT_WEEKS = 10;            // replacement list: sort by projected points over this many weeks
 const SOLVER_DEFAULTS = { horizon: 6, maxHits: 1, ftValue: 1.5, decay: 0.9, alternatives: 0 };
 
 const REPLACEMENTS_SHOWN = 40;
 
-/** Opponents per gameweek per team: Map(event -> Map(team -> [{opp, home}])) */
+/** Opponents per gameweek per team: Map(event -> Map(team -> [{opp, home, fpl}])), fpl = FPL's own 1-5 difficulty. */
 function opponentsByEvent(data, moves = []) {
   const to = new Map((moves || []).map((m) => [m.fixture, m.to ?? null]));
   const out = new Map();
@@ -28,18 +29,35 @@ function opponentsByEvent(data, moves = []) {
     if (f.event == null) continue;
     if (!out.has(f.event)) out.set(f.event, new Map());
     const m = out.get(f.event);
-    const add = (team, opp, home) => { if (!m.has(team)) m.set(team, []); m.get(team).push({ opp, home }); };
-    add(f.team_h, f.team_a, true);
-    add(f.team_a, f.team_h, false);
+    const add = (team, opp, home, fpl) => { if (!m.has(team)) m.set(team, []); m.get(team).push({ opp, home, fpl }); };
+    add(f.team_h, f.team_a, true, f.team_h_difficulty);
+    add(f.team_a, f.team_h, false, f.team_a_difficulty);
   }
   return out;
 }
 
-function PlayerCard({ data, id, week, ctx, opponents, selected, onSelect }) {
+/**
+ * A player's fixtures that week as small coloured chips, the same colours as the Fixtures page.
+ * Goalkeepers and defenders are coloured by clean-sheet chance (the Fixtures "Defence" view),
+ * midfielders and forwards by expected goals (the "Attack" view). Falls back to FPL's rating without projections.
+ */
+function FixtureChips({ data, p, games, rate }) {
+  if (!games.length) return html`<span class="pcard-fix"><span class="pfix-none">No game</span></span>`;
+  const mode = modeForPosition(p.element_type);
+  return html`<span class=${`pcard-fix ${games.length > 1 ? "is-double" : ""}`}>${games.map((g) => {
+    const opp = data.teamById.get(g.opp);
+    const r = rate(p.team, g.opp, g.home, mode);
+    const b = r ? r.band : g.fpl || 3;
+    const what = r ? (mode === "attack" ? `${dec(r.value, 1)} expected goals for ${data.teamById.get(p.team).short_name}` : `${Math.round(r.value * 100)}% clean-sheet chance`)
+      : `FPL difficulty ${g.fpl}`;
+    return html`<span class=${`fdr fdr-${b} pfix`} title=${`${opp.name} ${g.home ? "at home" : "away"}: ${what}`}>${opp.short_name}<small>${g.home ? "H" : "A"}</small></span>`;
+  })}</span>`;
+}
+
+function PlayerCard({ data, id, week, ctx, opponents, rate, selected, onSelect }) {
   const p = data.playerById.get(id);
   if (!p) return null;
   const games = (opponents.get(week.event) || new Map()).get(p.team) || [];
-  const opp = games.length ? games.map((g) => `${data.teamById.get(g.opp).short_name} (${g.home ? "H" : "A"})`).join(", ") : "No game";
   const xp = ctx.xpts(id, week.index) * (id === week.captain ? (week.chip === "3xc" ? 3 : 2) : 1);
   const flagged = p.status !== "a" || (p.chance_of_playing_next_round != null && p.chance_of_playing_next_round < 100);
   return html`
@@ -49,12 +67,12 @@ function PlayerCard({ data, id, week, ctx, opponents, selected, onSelect }) {
       ${id === week.vice && html`<span class="armband armband-vice pcard-badge">V</span>`}
       <${Kit} data=${data} teamId=${p.team} goalkeeper=${p.element_type === 1} size=${40} />
       <span class="pcard-name">${p.web_name}</span>
-      <span class="pcard-opp">${opp}</span>
+      <${FixtureChips} data=${data} p=${p} games=${games} rate=${rate} />
       <span class="pcard-xp">${dec(xp, 1)}</span>
     </button>`;
 }
 
-function Pitch({ data, week, ctx, opponents, selected, onSelect, subFrom, subTargets, onSub }) {
+function Pitch({ data, week, ctx, opponents, rate, selected, onSelect, subFrom, subTargets, onSub }) {
   const rows = data.rules.positions.map((pos) => week.lineup.filter((id) => data.playerById.get(id)?.element_type === pos.id));
   // Each card has FPL-style substitution arrows: press them, then press the green arrows on the player to swap with.
   // Cards drop into formation row by row when the gameweek changes (--row / --k set the stagger; CSS section 22).
@@ -63,7 +81,7 @@ function Pitch({ data, week, ctx, opponents, selected, onSelect, subFrom, subTar
     return html`<div class=${`pcard-wrap ${state}`} key=${id} style=${`--k:${k}`}>
       <button class="sub-btn" onClick=${() => onSub(id)} aria-label=${`Substitute ${data.playerById.get(id)?.web_name}`}
               title=${subFrom == null ? "Substitute" : id === subFrom ? "Cancel" : "Swap with this player"}>⇅</button>
-      <${PlayerCard} data=${data} id=${id} week=${week} ctx=${ctx} opponents=${opponents}
+      <${PlayerCard} data=${data} id=${id} week=${week} ctx=${ctx} opponents=${opponents} rate=${rate}
                      selected=${selected === id} onSelect=${(x) => (subFrom != null ? onSub(x) : onSelect(x))} />
     </div>`;
   };
@@ -233,6 +251,7 @@ export function PlannerPage({ data }) {
   const [selected, setSelected] = useState(null);
   const [replacing, setReplacing] = useState(null);
   const opponents = useMemo(() => opponentsByEvent(data, plan.fixtureMoves), [data, plan.fixtureMoves]);
+  const rate = useMemo(() => difficultyRater(data.projections), [data]);
   useEffect(() => { setSelected(null); setReplacing(null); }, [event]);
   // (hooks stay above the early return below)
   const chipReset = useMemo(() => new Set((data.rules.chips || []).map((c) => c.start_event).filter((ev) => ev > ctx.events[0])), [data, ctx]);
@@ -368,7 +387,7 @@ export function PlannerPage({ data }) {
           <div><dt>Transfers</dt><dd>${week.transfersMade}${week.hits ? html` <small class="bad">−${week.hitCost} pts</small>` : ""}</dd></div>
         </dl>
         ${week.problems.length > 0 && html`<div class="banner banner-warn inline-banner" role="alert"><p>${week.problems.join(" ")}</p></div>`}
-        <${Pitch} key=${week.event} data=${data} week=${week} ctx=${ctx} opponents=${opponents} selected=${selected} onSelect=${onSelect}
+        <${Pitch} key=${week.event} data=${data} week=${week} ctx=${ctx} opponents=${opponents} rate=${rate} selected=${selected} onSelect=${onSelect}
                   subFrom=${subFrom} subTargets=${subTargets} onSub=${onSub} />
         <p class="panel-note">Select a player for options. To substitute, press the ⇅ arrows on a player, then the green arrows on who to swap with.</p>
       </div>

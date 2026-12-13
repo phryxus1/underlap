@@ -393,7 +393,11 @@ label.btn { cursor: pointer; }
 .pcard:hover { background: color-mix(in srgb, var(--surface-raised) 70%, transparent); }
 .pcard.is-selected { border-color: var(--accent-text); background: var(--accent-soft); }
 .pcard-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--size-sm); font-weight: 700; }
-.pcard-opp { font-size: 0.68rem; color: var(--text-muted); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.pcard-fix { display: flex; justify-content: center; gap: 2px; max-width: 100%; min-height: 1.15rem; }
+.pfix { min-width: 0; padding: 1px 5px; font-size: 0.66rem; line-height: 1.25; letter-spacing: 0.01em; box-shadow: inset 0 0 0 1px var(--line); }
+.pfix small { font-size: 0.56rem; margin-left: 1px; }
+.pcard-fix.is-double .pfix { padding: 1px 3px; }
+.pfix-none { font-size: 0.66rem; color: var(--text-faint); line-height: 1.25; }
 .pcard-xp { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; line-height: 1; }
 .pcard.is-flagged .pcard-name { color: var(--warn); }
 .pcard-badge { position: absolute; top: var(--s1); right: var(--s2); }
@@ -421,7 +425,9 @@ label.btn { cursor: pointer; }
   .pcard { width: 4.3rem; padding: var(--s1) 0; }
   .pcard .kit { width: 30px; height: 30px; }
   .pcard-name { font-size: 0.7rem; }
-  .pcard-opp { font-size: 0.6rem; }
+  .pfix { padding: 1px 3px; font-size: 0.6rem; }
+  .pcard-fix.is-double .pfix small { display: none; }
+  .pcard-fix.is-double .pfix { padding: 1px 2px; font-size: 0.56rem; }
   .pcard-xp { font-size: 1rem; }
   .bench { padding: var(--s2) var(--s1); gap: 2px; }
 }

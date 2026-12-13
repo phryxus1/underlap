@@ -3,27 +3,7 @@
 import { html, useMemo, useState } from "../lib/preact.js";
 import { dec } from "../lib/format.js";
 import { RotationFinder } from "../components/rotation.js";
-
-// Thresholds that turn a number into difficulty colours 1 (best) .. 5 (worst).
-const BANDS = {
-  attack: [2.0, 1.6, 1.25, 0.95],     // expected goals scored per match
-  defence: [0.45, 0.35, 0.25, 0.17],  // clean-sheet probability per match
-};
-const band = (value, cuts) => { let b = 1; for (const c of cuts) { if (value >= c) return b; b++; } return 5; };
-
-/**
- * Expected goals for every fixture from the club ratings in projections.json:
- * league_avg x attack(team) x defence(opponent) x home factor (or its inverse away).
- * The same formula the model uses, so any gameweek to the end of the season can be shown.
- */
-function fixtureFromRatings(pr, team, opp, home) {
-  const att = new Map(pr.ratings.map((r) => [r.team, r.attack]));
-  const def = new Map(pr.ratings.map((r) => [r.team, r.defence]));
-  const venue = home ? pr.homeFactor : 1 / pr.homeFactor;
-  const gf = pr.leagueAvgGoals * (att.get(team) ?? 1) * (def.get(opp) ?? 1) * venue;
-  const ga = pr.leagueAvgGoals * (att.get(opp) ?? 1) * (def.get(team) ?? 1) / venue;
-  return { goals_for: gf, clean_sheet: Math.min(1, Math.exp(-ga) * pr.csCalibration) };
-}
+import { BANDS, band, fixtureFromRatings } from "../lib/difficulty.js";
 
 export function FixturesPage({ data }) {
   const pr = data.projections;

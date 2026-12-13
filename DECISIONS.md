@@ -571,3 +571,22 @@ Every change moved later-week MAE by under 0.2% except `cs_calibration`
 calibrated (0.383 predicted vs 0.378 actual) and MAE favours predicting low.
 Kept all params. Penalty model not built: it can't be backtested fairly with
 free data, and penalty xG is already inside each player's xG share.
+
+## v0.20.0: fixture chips on the planner pitch (13 Dec 2026)
+
+User asked for the planner's fixtures to be more visible and colour-coded like
+the Fixtures page, and for a judgement on whether it needed changing. It did:
+the opponent was a line of small grey text ("CHE (A)") under the name, the
+least visible thing on the card, with no difficulty at all.
+
+Now each card shows one small chip per match in the Fixtures page's exact
+colours (`.fdr-1..5`, so every theme already has them and they pass the
+contrast check). Which measure: Underlap's own, not FPL's rating (the user
+judges fixtures by real attacking/defensive numbers). Goalkeepers and defenders
+are coloured by clean-sheet chance (the ticker's Defence view), midfielders and
+forwards by expected goals (Attack view), because that is where each scores
+points. Hover shows the number. Doubles show two chips (H/A dropped on phones
+to fit); blanks say "No game". Moved fixtures (what-if) are coloured too. Band
+logic moved to `js/lib/difficulty.js`, shared with the Fixtures page. Without
+projections it falls back to FPL's 1-5 rating. Not changed: the Players page
+fixture strip still uses FPL's rating; could switch to the same rule later.
