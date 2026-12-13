@@ -439,3 +439,20 @@ whenever the `CLOUDFLARE_*` secrets exist.
   everything (Pages can't send headers).
 - **Pages artifact** is a copy of `site/` without `js/tests` (`_site/`, with
   `.nojekyll`), deployed by a second job with `actions/deploy-pages`.
+
+## Wildcard / Free Hit timing (v0.12.0)
+
+`site/js/lib/solver/timing.js` + the "Wildcard and Free Hit timing" panel in the
+planner. For one chip window at a time: candidates are the next (up to 5) weeks
+from the selected tab where the chip is still playable; solve once without the
+chip, once per candidate; score every answer with the planner engine over the
+SAME weeks (from the tab to the last candidate + 3, max 12), undecayed, so
+gains are comparable. The +3 tail lets a late Wildcard's new squad pay off; a
+chip's option value beyond that isn't counted (the panel says so). The solver
+settings for hits and saved-transfer value are reused; decay is forced to 1.
+Solves run one after another in the Web Worker with a progress bar. First real
+run (GW16 data, 13 Dec): Wildcard GW16 +7.8, GW17 +4.3, GW19 +1.4, GW18 -0.5
+over GW16–22, 4 solves + baseline in about 15 s.
+
+Plan sync now asks `/api/status` for `plans_sync` before touching `/api/plans`,
+so the laptop server and GitHub Pages make no failing requests.

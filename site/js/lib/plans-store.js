@@ -6,7 +6,7 @@
 // savedAt; the newer copy wins. A deleted plan leaves a tombstone {deleted: true, savedAt} so the
 // deletion spreads too. On the laptop there is no /api/plans and syncPlans() quietly does nothing.
 import { loadSetting, saveSetting } from "./storage.js";
-import { apiWrite } from "./data.js";
+import { apiWrite, getServerStatus } from "./data.js";
 
 const KEY = "plans";              // { [name]: plan }
 const CURRENT = "plans.current";  // name of the plan open last time
@@ -63,6 +63,8 @@ function localSyncMap() {
  */
 export async function syncPlans(attempt = 0) {
   try {
+    const server = await getServerStatus();
+    if (!server || !server.plans_sync) return "offline";      // laptop server or GitHub Pages: nothing to sync with
     const res = await fetch("api/plans", { cache: "no-store" });
     if (!res.ok || !(res.headers.get("Content-Type") || "").includes("json")) return "offline";
     const remote = await res.json();

@@ -7,7 +7,7 @@ import { currentPlanName, deletePlan, exportPlan, importPlan, listPlans, remembe
 import { Kit } from "../components/kit.js";
 import { AnimatedNumber } from "../components/motion.js";
 import { IconSearch, IconClose } from "../components/icons.js";
-import { RateTeam, SolverPanel } from "../components/solver-panel.js";
+import { RateTeam, SolverPanel, TransferChipTiming } from "../components/solver-panel.js";
 import { loadSetting, saveSetting } from "../lib/storage.js";
 
 const SORT_WEEKS = 10;            // replacement list: sort by projected points over this many weeks
@@ -222,6 +222,13 @@ export function PlannerPage({ data }) {
   const [replacing, setReplacing] = useState(null);
   const opponents = useMemo(() => opponentsByEvent(data), [data]);
   useEffect(() => { setSelected(null); setReplacing(null); }, [event]);
+  // (hooks stay above the early return below)
+  const chipReset = useMemo(() => new Set((data.rules.chips || []).map((c) => c.start_event).filter((ev) => ev > ctx.events[0])), [data, ctx]);
+  const tabsRef = useRef(null);
+  useEffect(() => {
+    const on = tabsRef.current && tabsRef.current.querySelector(".gw-tab.is-on");
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  }, [event]);
   if (!data.projections || !result.weeks.length) {
     return html`<section class="empty"><h1>No projections yet</h1><p>Refresh the data so the planner has projected points to work with.</p></section>`;
   }
@@ -229,12 +236,6 @@ export function PlannerPage({ data }) {
   // Weeks beyond the projections' reliable range are faded; gameweeks where a new chip window opens are flagged.
   const reliableUntil = data.projections ? data.projections.reliableWeeks : ctx.events.length;
   const isFar = (w) => w.index >= reliableUntil;
-  const chipReset = useMemo(() => new Set((data.rules.chips || []).map((c) => c.start_event).filter((ev) => ev > ctx.events[0])), [data]);
-  const tabsRef = useRef(null);
-  useEffect(() => {
-    const on = tabsRef.current && tabsRef.current.querySelector(".gw-tab.is-on");
-    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
-  }, [week.event]);
 
   const edit = (fn) => {
     const next = clonePlan(plan);
@@ -399,6 +400,7 @@ export function PlannerPage({ data }) {
           <${SolverPanel} data=${data} ctx=${ctx} plan=${plan} fromEvent=${week.event} onApply=${applySolved}
                           settings=${solverSettings} setSettings=${setSolverSettings} />
           <${RateTeam} data=${data} ctx=${ctx} plan=${plan} fromEvent=${week.event} />
+          <${TransferChipTiming} data=${data} ctx=${ctx} plan=${plan} fromEvent=${week.event} settings=${solverSettings} onApply=${applySolved} />
           <${ChipTiming} data=${data} ctx=${ctx} plan=${plan} onPick=${(ev, chip) => { setEvent(ev); const next = clonePlan(plan); next.weeks[ev] = { ...(next.weeks[ev] || { transfers: [] }), chip }; setPlan(next); setDirty(true); }} />
           <section class="panel">
             <header class="panel-head"><h2>Plan at a glance</h2></header>
