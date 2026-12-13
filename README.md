@@ -10,7 +10,7 @@ Underlap runs two ways, both free:
   Fantasy Premier League API and opens the site at `http://localhost:8000`.
   The rest of this file explains that way.
 
-Current version: **0.17.0**. Working now: the data download, an overview of your
+Current version: **0.18.0**. Working now: the data download, an overview of your
 team, a sortable player table, Underlap's own points projections to the end of
 the season, the planner with an automatic transfer suggester, a fixture ticker,
 match projections, bonus points and defensive contributions, price changes,
@@ -122,6 +122,16 @@ means the next start is fast and your price history carries on.
 **Chip timing** (in the planner) shows the best weeks for Bench Boost and Triple Captain with your planned squad.
 
 **Rate my team** compares your squad, unchanged, with the best squad the same money could buy over the next 5 gameweeks.
+
+
+### More planner tools (v0.12–0.18)
+
+- **Wildcard and Free Hit timing:** press a chip button; Underlap solves your plan once per possible week and ranks them. "Use" puts that plan in.
+- **My own numbers:** select a player, open "My own numbers", and type your own points for a week or the minutes you expect. Cards you've edited show a `*`.
+- **What if a match moves?:** pick a match and a new gameweek (or "no date yet") to see the blank and double it would make.
+- **Compare plans:** tick saved plans to see them side by side, week by week.
+- **Watchlist:** press ☆ next to any player (Players page or the transfer list); tick "Watchlist only" to filter.
+- **Import projections (CSV)** (Players page, top): blend a projections file you downloaded yourself with Underlap's numbers.
 
 ## About the projections (xPts)
 

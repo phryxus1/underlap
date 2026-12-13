@@ -1,6 +1,7 @@
 // Entry point. Loads the data once, then renders the shell and the current page.
 import { html, render, useCallback, useEffect, useRef, useState } from "./lib/preact.js";
 import { loadData, getServerStatus, startRefresh } from "./lib/data.js";
+import { applyImported, loadImported } from "./lib/imported.js";
 import { useRoute } from "./lib/router.js";
 import { applyDefaultTheme } from "./lib/theme.js";
 import { PAGES, pageForRoute } from "./pages/index.js";
@@ -77,7 +78,7 @@ function App() {
 
   const reload = useCallback(async () => {
     try {
-      const loaded = await loadData();
+      const loaded = applyImported(await loadData(), loadImported());   // outside projections, if the user imported some
       applyDefaultTheme(loaded.meta.default_theme);
       setData(loaded);
       setError(null);
@@ -86,6 +87,12 @@ function App() {
     }
   }, []);
   useEffect(() => { reload(); }, [reload]);
+  // Pages that change stored inputs (e.g. imported projections) ask for a reload with this event.
+  useEffect(() => {
+    const on = () => reload();
+    window.addEventListener("underlap:reload", on);
+    return () => window.removeEventListener("underlap:reload", on);
+  }, [reload]);
   const refresh = useRefresh(reload);
 
   // Hooks must run in the same order on every render, so this sits above the early returns.

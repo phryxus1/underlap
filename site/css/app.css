@@ -630,3 +630,7 @@ label.btn { cursor: pointer; }
 @keyframes dot-pulse { 0%, 100% { opacity: 0.35; transform: none; } 50% { opacity: 1; transform: translateY(-2px); color: var(--accent); } }
 .solver-dots { display: flex; flex-wrap: wrap; gap: var(--s1); font-size: var(--size-xs); color: var(--text-muted); }
 .solver-dots span { padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px; animation: dot-pulse 1.2s ease-in-out infinite; animation-delay: calc(var(--k) * 90ms); }
+
+/* 23. Projections source (v0.18.0) */
+.import-proj summary { cursor: pointer; font-size: var(--size-sm); }
+.import-proj[open] summary { margin-bottom: var(--s2); }

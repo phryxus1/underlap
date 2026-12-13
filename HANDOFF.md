@@ -3,12 +3,12 @@
 Read this first if you are continuing the build. It is kept current at every
 checkpoint. The original brief is summarised in "Project brief" at the bottom.
 
-**State (v0.17.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
+**State (v0.18.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
 **phryxus1/underlap**. A GitHub Actions workflow fetches FPL data hourly and publishes `site/` to **GitHub Pages**
 (https://phryxus1.github.io/underlap/, repo made public by the user's choice) and, only if the Cloudflare secrets exist, to a
 Cloudflare Worker (optional; Refresh button and plan sync; edit key for writes); it is confirmed working up to the deploy step, which waits for the user's Cloudflare secrets
 (`SETUP_WEBSITE.md`). Real data to GW15 checked: no page errors, free-transfer estimate matches every real week,
-backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and planner run to GW38 with far weeks faded and the second chip set from GW20. **Next:** item 6 (optional CSV import) and the remaining unchecked boxes below. Following managers is untested against real FPL replies until the first hourly run after v0.17.0: check `following.json` via the ci-data branch.
+backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and planner run to GW38 with far weeks faded and the second chip set from GW20. **Next:** the remaining unchecked boxes below (theme review on every page, docs for M2, model improvements). Following managers is untested against real FPL replies until the first hourly run after v0.17.0: check `following.json` via the ci-data branch.
 
 ## Next, in order (the brief's section 4; "continue" = first unchecked)
 
@@ -19,7 +19,7 @@ backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and pla
 - [x] 3. 38-gameweek planner (brief 2b) (done v0.11.0, see DECISIONS): projections to GW38 with far weeks marked less certain, tabs for every remaining gameweek, solver horizon user-set (default 6–8, max ~12), totals/bank/FT to GW38, second-set chips from GW20 (chip windows from the API: first set GW1/2–19, second GW20–38).
 - [x] 4. Wildcard / Free Hit timing (done v0.12.0: `lib/solver/timing.js`, `TransferChipTiming` in solver-panel.js, node-tested in `tests/timing.test.js`).
 - [x] 5. Then the M2/M3/M4 backlog below (editable xMins/xPts DONE v0.13.0, fixture-move what-if DONE v0.14.0, draft comparison + watchlist DONE v0.15.0, player comparison charts + predicted line-ups + set-piece takers + blank/double overview DONE v0.16.0, mini-league awards (gameweek only; season-long would need every rival's past picks) DONE v0.17.0, following top managers + pitch/solver animations DONE v0.17.0). Backlog from the brief is complete; see item 6 and the unchecked boxes below for what's left.
-- [ ] 6. Optional: "Import projections (CSV)" and typed team-number overrides. Never scrape.
+- [x] 6. Optional: "Import projections (CSV)" done v0.18.0 (Players page, `lib/imported.js`). Not done: typed team-number overrides (would need the team->player model step in the browser). Never scrape.
 
 ## Hosted mode (v0.10.0)
 
@@ -187,12 +187,12 @@ Extras from `FEATURES.md` (do after the core works):
 
 - [x] **Solver in a Web Worker** (done, v0.9.1): `site/js/lib/solver/worker.js` + `background.js` `solveInBackground()` (posts players/rules/events/xpts as plain data; falls back to the main thread if workers fail). Both panels use it. Original notes: (`site/js/lib/solver/worker.js`, module worker). The worker cannot see `data` Maps: post plain arrays (players, projections rows, rules, events) and rebuild a ctx inside, or have the worker call `loadData()` with an absolute base URL. Keep the main-thread path as a fallback.
 - [x] **Chip timing (partial, v0.9.1)**: `chipTiming()` in `plan.js` ranks gameweeks for Bench Boost (bench xPts) and Triple Captain (captain xPts) using the plan's own squads; "Chip timing" panel in the planner, click to apply. Node-tested. Still to do: Wildcard / Free Hit timing (needs a solve per candidate week). Original notes: for each chip still available, solve with that chip in each candidate gameweek (or let the model choose: add binary chip variables per week with "at most one per window") and show the best week and gain.
-- [ ] **Docs for M2**: README section "Using the planner" (plain steps: pick a gameweek tab, select a player, Transfer out, Suggest transfers, Use this plan, Save plan / Export), DATA_SCHEMA "Plan file format" (copy the comment at the top of `site/js/lib/plan.js`).
+- [x] **Docs for M2** (done v0.18.0: README "Using the planner" + "More planner tools", DATA_SCHEMA "Plan file format"): README section "Using the planner" (plain steps: pick a gameweek tab, select a player, Transfer out, Suggest transfers, Use this plan, Save plan / Export), DATA_SCHEMA "Plan file format" (copy the comment at the top of `site/js/lib/plan.js`).
 
 - [x] (v0.15.0) Side-by-side draft comparison; plan summary list of all planned moves; watchlist.
 - [x] Editable projections per player (v0.13.0): `components/projection-editor.js`, overrides keyed by event in `plan.overrides`, `xptsForMinutes` / `modelXpts` / `ctx.isOwn` in plan.js. Possible extension: edit from the Players page too.
 - [x] (v0.14.0, `components/fixture-moves.js`, `movedXpts`/`fixturesByEvent` in plan.js) Move a fixture to another gameweek: recompute affected players' xPts in the browser. Needs per-fixture player xPts; simplest is to scale the player's gameweek xPts and move it, or extend `projections.json` with per-fixture values (decide and log).
-- [ ] Chip timing helper (solve once per candidate gameweek for each chip); captain picker.
+- [x] Chip timing helper: BB/TC (v0.9.1) and WC/FH by solving per week (v0.12.0). Captain picker: the engine already picks the best captain each week; a separate picker was not needed.
 
 ### M3: stats pages (one flag each: `fixtures, projections, prices, live, history, league, template`)
 

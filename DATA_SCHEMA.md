@@ -305,3 +305,24 @@ Managers from config `follow` (`ids`, plus the overall league's top `auto_top`; 
 `{"event": 15, "fields": ["element","multiplier","is_captain","is_vice_captain"], "managers": [{"id", "name", "player_name",
 "overall_rank", "total_points", "event_points", "event_transfers", "event_transfers_cost", "points_on_bench", "value", "bank",
 "active_chip", "picks": [[...fields]]}]}`. Absent until the first fetch with the feature on.
+
+## Plan file format (saved plans, Export / Import, plans/plans.json)
+
+Copied from the top of `site/js/lib/plan.js` (the authoritative version). Saved plans also carry `savedAt` (ISO time, used by sync) and `solver: {locked, banned}`.
+
+```
+A PLAN is a starting position plus changes per gameweek:
+  {
+    name, version: 1,
+    start: { event,                       // first gameweek being planned (usually meta.next_event)
+             squad: [15 player ids],
+             prices: { id: {buy, sell} }, // tenths of £m; sell = what FPL pays if sold now
+             bank, freeTransfers },
+    weeks: { "<event>": { transfers: [{out, in}], chip: null|"wildcard"|"freehit"|"bboost"|"3xc",
+                          captain, vice, lineup: [11 ids] | null (null = pick the best XI automatically) } },
+    fixtureMoves: [{ fixture: id, to: event | null }]   // what-if: a match moves to another gameweek (null = no date yet)
+    overrides: { "<id>": { xpts: { "<event>": number }, mins: number|null } }
+                // the user's own numbers instead of the model's, keyed by gameweek so they stay put when
+                // the projections move on a week; `mins` only records what the minutes helper was given
+  }
+```

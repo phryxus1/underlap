@@ -539,3 +539,17 @@ with the user, expandable squad.
 tab changes (the pitch is keyed by gameweek; stagger from `--row` / `--k`);
 the transfer suggester shows a sliding bar and pulsing gameweek chips while
 it solves. Both are CSS only, so `prefers-reduced-motion` removes them.
+
+## Import projections (CSV) (v0.18.0)
+
+Brief item 5 (optional). The user picks a CSV they downloaded themselves; it's
+parsed in the browser (`lib/imported.js`, no library) and kept in
+localStorage, so nothing is fetched, scraped or stored in the repo. Players
+match by FPL `ID`, else by name (accents and punctuation ignored, `Team` used
+to break ties). Points columns: `16_Pts`, `GW16`, `16`, `16_xPts`. The blend
+(their share 25/50/75/100%, default 50%) is applied once in `app.js` right
+after loading, so every page, the planner, the suggester and chip timing use
+it without knowing. Players or weeks the file lacks keep Underlap's numbers.
+Typed team-number overrides (FPL Joe-style goals / clean-sheet %) were not
+built: they would need the team-to-player step of the model in the browser;
+left in HANDOFF as an idea.

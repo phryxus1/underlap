@@ -3,6 +3,7 @@
 import { html, useMemo, useState } from "../lib/preact.js";
 import { useWatchlist } from "../lib/watchlist.js";
 import { PlayerCompare } from "../components/player-compare.js";
+import { ImportProjections } from "../components/import-projections.js";
 
 const COMPARE_MAX = 4;
 import { dec, int, money, pct } from "../lib/format.js";
@@ -211,6 +212,7 @@ export function PlayersPage({ data }) {
       ${filtersOn && html`<button class="btn btn-quiet" onClick=${reset}><${IconClose} />Clear filters</button>`}
     </div>
 
+    <${ImportProjections} data=${data} />
     ${compare.length > 0 && html`<${PlayerCompare} data=${data} ids=${compare} onRemove=${toggleCompare} />`}
     ${rows.length === 0 ? html`
       <section class="empty">
