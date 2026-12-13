@@ -30,6 +30,8 @@ SHOTS = [
     ("planner-floodlight", "#/planner", 1440, 900, "floodlight"),
     ("planner-chalk", "#/planner", 1440, 900, "chalk"),
     ("planner-phone", "#/planner", 390, 844, "floodlight"),
+    ("teams-floodlight", "#/teams", 1440, 900, "floodlight"),
+    ("teams-phone", "#/teams", 390, 844, "chalk"),
     ("fixtures-floodlight", "#/fixtures", 1440, 900, "floodlight"),
     ("matches-chalk", "#/matches", 1440, 900, "chalk"),
     ("season-midnight", "#/season", 1440, 900, "midnight"),

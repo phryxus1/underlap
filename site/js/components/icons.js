@@ -23,6 +23,7 @@ export const IconTrophy = () => Icon(html`<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" />
 export const IconWhistle = () => Icon(html`<circle cx="9" cy="14" r="6" /><path d="M13.5 10 21 6v4l-5.5 2" /><circle cx="9" cy="14" r="1.6" />`);
 export const IconTag = () => Icon(html`<path d="M3 12V4h8l10 10-8 8L3 12Z" /><circle cx="7.5" cy="8.5" r="1.4" />`);
 export const IconStar = () => Icon(html`<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" />`);
+export const IconShirt = () => Icon(html`<path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c0 1.7-1.8 3-4 3S8 4.7 8 3Z" />`);
 export const IconRefresh = () => Icon(html`<path d="M20 11a8 8 0 0 0-14.3-4.3L4 8.5" /><path d="M4 4v4.5h4.5" /><path d="M4 13a8 8 0 0 0 14.3 4.3l1.7-1.8" /><path d="M20 20v-4.5h-4.5" />`);
 export const IconPalette = () => Icon(html`<path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.6-1-1.9-1-3 0-1 .8-1.6 2-1.6h1.6A4.4 4.4 0 0 0 21 10c0-3.9-4-7-9-7Z" /><circle cx="7.6" cy="11.4" r="0.9" /><circle cx="10" cy="7.6" r="0.9" /><circle cx="14.4" cy="7.4" r="0.9" />`);
 export const IconSearch = () => Icon(html`<circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" />`, 16);

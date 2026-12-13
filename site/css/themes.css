@@ -209,3 +209,12 @@
   --pos-3: #4cf0b4;
   --pos-4: #ff6b81;
 }
+
+/* Chart series (player comparison): built from each theme's own colours, so every theme gets matching series.
+   Override per theme by setting --series-1..4 inside its block. */
+:root {
+  --series-1: var(--accent);
+  --series-2: var(--info);
+  --series-3: var(--good);
+  --series-4: var(--bad);
+}

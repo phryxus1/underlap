@@ -3,7 +3,7 @@
 import { html } from "../lib/preact.js";
 
 export function LineChart({ labels, series, height = 180, invert = false, format = (v) => String(v), logScale = false }) {
-  const W = 640, H = height, padL = 54, padR = 12, padT = 12, padB = 24;
+  const W = 640, H = height, padL = 54, padR = 22, padT = 12, padB = 24;
   const tf = (v) => (logScale ? Math.log10(Math.max(v, 1)) : v);
   const all = series.flatMap((s) => s.values).filter((v) => v != null).map(tf);
   if (!all.length) return null;

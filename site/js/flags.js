@@ -6,6 +6,7 @@ export const FLAGS = {
   players: true,       // M0 (grows into the full player database in M3)
   planner: true,       // M2  pitch view, transfers, chips (solver still to come)
   fixtures: true,      // M3  fixture ticker (done)
+  teams: true,         // v0.16.0  predicted line-ups + set-piece takers
   projections: true,   // M3  match projections + club ratings (done)
   prices: true,        // M3  price change progress + snapshot history (done)
   live: true,          // M3  bonus points and defensive contributions (done)

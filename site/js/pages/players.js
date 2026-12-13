@@ -2,6 +2,9 @@
 // M3 grows this into the full player database (per-90 views, comparison charts).
 import { html, useMemo, useState } from "../lib/preact.js";
 import { useWatchlist } from "../lib/watchlist.js";
+import { PlayerCompare } from "../components/player-compare.js";
+
+const COMPARE_MAX = 4;
 import { dec, int, money, pct } from "../lib/format.js";
 import { upcomingByTeam } from "../lib/fixtures.js";
 import { xptsOver } from "../lib/data.js";
@@ -100,6 +103,8 @@ export function PlayersPage({ data }) {
   const [showUnavailable, setShowUnavailable] = useState(false);
   const [watchOnly, setWatchOnly] = useState(false);
   const [watch, toggleWatch] = useWatchlist();
+  const [compare, setCompare] = useState([]);
+  const toggleCompare = (id) => setCompare((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id].slice(-COMPARE_MAX)));
   const columns = useMemo(() => [...projectionColumns(data), ...COLUMNS], [data]);
   const defaultSort = { key: data.projections ? "xpts_span" : "total_points", dir: -1 };
   const [sort, setSort] = useState(defaultSort);   // dir: -1 high to low, 1 low to high
@@ -206,6 +211,7 @@ export function PlayersPage({ data }) {
       ${filtersOn && html`<button class="btn btn-quiet" onClick=${reset}><${IconClose} />Clear filters</button>`}
     </div>
 
+    ${compare.length > 0 && html`<${PlayerCompare} data=${data} ids=${compare} onRemove=${toggleCompare} />`}
     ${rows.length === 0 ? html`
       <section class="empty">
         <h2>No players match</h2>
@@ -229,7 +235,8 @@ export function PlayersPage({ data }) {
                     <${Kit} data=${data} teamId=${p.team} goalkeeper=${p.element_type === 1} />
                     <span class="player-text">
                       <span class="player-name">${p.web_name}<${StatusFlag} player=${p} /><button class=${`star-btn ${watch.has(p.id) ? "is-on" : ""}`} onClick=${(e) => { e.stopPropagation(); toggleWatch(p.id); }}
-                    aria-pressed=${watch.has(p.id)} title=${watch.has(p.id) ? "Remove from watchlist" : "Add to watchlist"}>${watch.has(p.id) ? "★" : "☆"}</button></span>
+                    aria-pressed=${watch.has(p.id)} title=${watch.has(p.id) ? "Remove from watchlist" : "Add to watchlist"}>${watch.has(p.id) ? "★" : "☆"}</button><button class=${`cmp-btn ${compare.includes(p.id) ? "is-on" : ""}`} onClick=${() => toggleCompare(p.id)}
+                    aria-pressed=${compare.includes(p.id)} title="Compare with other players">Compare</button></span>
                       <span class="player-meta"><span class=${`pos pos-${p.element_type}`}>${data.positionById.get(p.element_type).short}</span>${data.teamById.get(p.team).short_name}</span>
                     </span>
                   </span>

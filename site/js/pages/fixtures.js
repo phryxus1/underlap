@@ -118,5 +118,38 @@ export function FixturesPage({ data }) {
         </tbody>
       </table>
     </div>
-    <${RotationFinder} data=${data} cells=${cells} events=${events} mode=${mode} />`;
+    <${RotationFinder} data=${data} cells=${cells} events=${events} mode=${mode} />
+    <${BlanksAndDoubles} data=${data} />`;
+}
+
+/**
+ * Blank and double gameweeks still to come, from gameweeks.json (FPL's own fixture list), plus matches with
+ * no date yet. Which of your players each one affects. The planner's "What if a match moves?" plans ahead.
+ */
+export function blanksAndDoubles(data) {
+  const next = data.meta.next_event || 1;
+  const weeks = (data.gameweeks || []).filter((g) => g.id >= next && ((g.blank_teams || []).length || (g.double_teams || []).length));
+  const undated = (data.fixtures || []).filter((f) => f.event == null && !f.finished);
+  return { weeks, undated };
+}
+
+function BlanksAndDoubles({ data }) {
+  const { weeks, undated } = blanksAndDoubles(data);
+  const mine = (data.myTeam?.picks?.picks || []).map((p) => data.playerById.get(p.element)).filter(Boolean);
+  const short = (id) => data.teamById.get(id)?.short_name || id;
+  const affected = (teams) => mine.filter((p) => teams.includes(p.team)).map((p) => p.web_name);
+  return html`
+    <section class="panel">
+      <header class="panel-head"><h2>Blanks and doubles</h2></header>
+      ${weeks.length === 0 && undated.length === 0 ? html`<p class="panel-note">None announced for the rest of the season. Cup rounds often move matches from about January; to plan for a rumoured one, use "What if a match moves?" in the planner.</p>` : html`
+        <table class="data-table">
+          <thead><tr><th>Gameweek</th><th>Blank (no match)</th><th>Double (two matches)</th><th>Your players</th></tr></thead>
+          <tbody>${weeks.map((g) => html`<tr>
+            <th scope="row">GW${g.id}</th>
+            <td>${(g.blank_teams || []).map(short).join(", ") || "–"}</td>
+            <td>${(g.double_teams || []).map(short).join(", ") || "–"}</td>
+            <td>${[...affected(g.blank_teams || []).map((n) => `${n} (blank)`), ...affected(g.double_teams || []).map((n) => `${n} (double)`)].join(", ") || "–"}</td></tr>`)}</tbody>
+        </table>
+        ${undated.length > 0 && html`<p class="panel-note">No date yet: ${undated.map((f) => `${short(f.team_h)} v ${short(f.team_a)}`).join(", ")}. These usually become a double later.</p>`}`}
+    </section>`;
 }

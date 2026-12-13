@@ -495,3 +495,21 @@ backlog's "plan summary list"). **Watchlist** (`lib/watchlist.js`): stars on
 the Players page and in the planner's replacement list, "Watchlist only"
 filters in both. Kept in localStorage, not in plans: it's about players, not a
 plan, and it works the same on GitHub Pages.
+
+## Player comparison, Teams page, blanks and doubles (v0.16.0)
+
+- **Compare players** (Players page, "Compare" next to a name, 2–4 players):
+  projected points for the next 10 weeks as lines, plus bars for price,
+  points, minutes, xG/xA per 90, defensive contributions, bonus and ownership.
+  Series colours are `--series-1..4` in `themes.css`, defined from each theme's
+  own accent/info/good/bad, so all six themes work without new hex values.
+- **Teams page** (`#/teams`, flag `teams`): likely XI per club = keeper with the
+  most expected minutes next week, then the ten outfielders with the most,
+  within the formation limits from `rules.positions`; plus FPL's set-piece
+  order fields (penalties, direct free kicks, corners), and a first-choice table
+  for every club. One page instead of two: both answer "who plays / who takes
+  them" for a club.
+- **Blanks and doubles** panel on the Fixtures page from `gameweeks.json`
+  (`blank_teams`, `double_teams`) and undated fixtures, with which of the user's
+  players each affects. None exist yet this season (checked 13 Dec), so it
+  points to the planner's what-if.
