@@ -147,3 +147,22 @@ test("plans run to GW38, and second-set chips are available again from GW20", ()
   assert.ok(w(30).points > evaluate(base(), ctx).weeks.find((x) => x.event === 30).points, "Bench Boost adds the bench");
   assert.equal(w(25).freeTransfers, w(26).freeTransfers, "a Wildcard week leaves saved transfers unchanged");
 });
+
+test("own numbers: typed xPts and the minutes helper change the plan's points, keyed by gameweek", async () => {
+  const { xptsForMinutes, modelXpts } = await import("../lib/plan.js");
+  const plan = base();
+  const before = evaluate(plan, ctx).weeks[0];
+  const star = before.captain;
+  const own = { ...plan, overrides: { [star]: { xpts: { [E[0]]: 0 } } } };
+  const c2 = makeContext(data, own.overrides);
+  assert.equal(c2.xpts(star, 0), 0);
+  assert.ok(c2.isOwn(star, 0) && !c2.isOwn(star, 1));
+  assert.equal(c2.xpts(star, 1), modelXpts(data, star, 1), "other weeks keep the model's number");
+  const after = evaluate(own, c2).weeks[0];
+  assert.notEqual(after.captain, star, "a player you expect to score 0 loses the armband");
+  assert.ok(after.points < before.points);
+  const half = xptsForMinutes(data, star, 45, 0);
+  const full = data.projections.byId.get(star);
+  assert.ok(half[E[0]] < full.xpts[0] || full.xmins[0] <= 45);
+  assert.equal(Object.keys(half).length, E.length);
+});

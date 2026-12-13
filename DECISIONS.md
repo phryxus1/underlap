@@ -456,3 +456,18 @@ over GW16–22, 4 solves + baseline in about 15 s.
 
 Plan sync now asks `/api/status` for `plans_sync` before touching `/api/plans`,
 so the laptop server and GitHub Pages make no failing requests.
+
+## Editable projections (v0.13.0)
+
+Overrides live in the plan (`plan.overrides[id] = {xpts: {"<event>": n}, mins}`),
+keyed by gameweek rather than by position in the projections array, so they
+stay on the right week when the projections roll forward after a deadline.
+`makeContext` applies them, so the planner, the transfer suggester, chip timing
+and Rate my team all use them (the Web Worker gets the already-overridden
+numbers). Minutes are not modelled separately in the browser: "Minutes a game"
+scales each week's projection by your minutes / the model's minutes (capped at
+1.5x; weeks the model has the player out stay 0) and writes those as xPts
+overrides. Approximate (appearance points don't scale linearly) but simple and
+visible: the numbers it writes are in the boxes to adjust. Edited cards show a
+`*` after their points. Editing is in the selected player's panel in the
+planner; the Players page doesn't edit (yet).

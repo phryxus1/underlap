@@ -9,7 +9,9 @@
 //              bank, freeTransfers },
 //     weeks: { "<event>": { transfers: [{out, in}], chip: null|"wildcard"|"freehit"|"bboost"|"3xc",
 //                           captain, vice, lineup: [11 ids] | null (null = pick the best XI automatically) } },
-//     overrides: { "<id>": { xpts: [per event] } }     // user's own numbers instead of the model's
+//     overrides: { "<id>": { xpts: { "<event>": number }, mins: number|null } }
+//                 // the user's own numbers instead of the model's, keyed by gameweek so they stay put when
+//                 // the projections move on a week; `mins` only records what the minutes helper was given
 //   }
 //
 // The CONTEXT holds everything else: { rules, events: [gameweek ids], players: Map(id -> player),
@@ -29,13 +31,43 @@ export function makeContext(data, overrides = {}) {
     rules: data.rules,
     events,
     players: data.playerById,
+    /** true when the user typed their own number for this player and week */
+    isOwn(id, i) {
+      const o = overrides[id];
+      const v = o && o.xpts && !Array.isArray(o.xpts) ? o.xpts[events[i]] : null;
+      return v != null && v !== "";
+    },
     xpts(id, i) {
       const o = overrides[id];
-      if (o && o.xpts && o.xpts[i] != null) return o.xpts[i];
+      const own = o && o.xpts && !Array.isArray(o.xpts) ? o.xpts[events[i]] : null;
+      if (own != null && own !== "") return Number(own);
       const p = pr && pr.byId.get(id);
       return p && p.xpts[i] != null ? p.xpts[i] : 0;
     },
   };
+}
+
+/** The model's own number, ignoring the user's overrides. */
+export function modelXpts(data, id, i) {
+  const p = data.projections && data.projections.byId.get(id);
+  return p && p.xpts[i] != null ? p.xpts[i] : 0;
+}
+
+/**
+ * Per-week xPts if the player played `mins` minutes a game instead of the model's expectation: each week's
+ * projection is scaled by mins / model minutes (weeks the model has him out stay 0; capped at 1.5x).
+ * Returns {"<event>": xpts} for events from index `from`.
+ */
+export function xptsForMinutes(data, id, mins, from = 0) {
+  const p = data.projections && data.projections.byId.get(id);
+  const out = {};
+  if (!p) return out;
+  data.projections.events.forEach((ev, i) => {
+    if (i < from) return;
+    const m = p.xmins[i] || 0;
+    out[ev] = m > 0 ? Math.round(p.xpts[i] * Math.min(1.5, mins / m) * 100) / 100 : 0;
+  });
+  return out;
 }
 
 /** The starting plan for the user's own team, from my_team.json. */

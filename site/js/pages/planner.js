@@ -8,6 +8,7 @@ import { Kit } from "../components/kit.js";
 import { AnimatedNumber } from "../components/motion.js";
 import { IconSearch, IconClose } from "../components/icons.js";
 import { RateTeam, SolverPanel, TransferChipTiming } from "../components/solver-panel.js";
+import { ProjectionEditor } from "../components/projection-editor.js";
 import { loadSetting, saveSetting } from "../lib/storage.js";
 
 const SORT_WEEKS = 10;            // replacement list: sort by projected points over this many weeks
@@ -37,7 +38,7 @@ function PlayerCard({ data, id, week, ctx, opponents, selected, onSelect }) {
   const xp = ctx.xpts(id, week.index) * (id === week.captain ? (week.chip === "3xc" ? 3 : 2) : 1);
   const flagged = p.status !== "a" || (p.chance_of_playing_next_round != null && p.chance_of_playing_next_round < 100);
   return html`
-    <button class=${`pcard ${selected ? "is-selected" : ""} ${flagged ? "is-flagged" : ""}`} onClick=${() => onSelect(id)}
+    <button class=${`pcard ${selected ? "is-selected" : ""} ${flagged ? "is-flagged" : ""} ${ctx.isOwn && ctx.isOwn(id, week.index) ? "has-own" : ""}`} onClick=${() => onSelect(id)}
             aria-pressed=${selected} title=${p.news || ""}>
       ${id === week.captain && html`<span class="armband pcard-badge">${week.chip === "3xc" ? "3x" : "C"}</span>`}
       ${id === week.vice && html`<span class="armband armband-vice pcard-badge">V</span>`}
@@ -378,6 +379,7 @@ export function PlannerPage({ data }) {
                   ${plan.solver?.locked?.includes(selected) ? "Stop keeping" : "Always keep"}</button>
               </div>
               <p class="panel-note">Projected: ${ctx.events.slice(week.index, week.index + 5).map((ev, k) => `GW${ev} ${dec(ctx.xpts(selected, week.index + k), 1)}`).join(", ")}</p>
+              <${ProjectionEditor} data=${data} ctx=${ctx} plan=${plan} setPlan=${(p) => { setPlan(p); setDirty(true); }} playerId=${selected} fromIndex=${week.index} />
             </section>`}
           <section class="panel">
             <header class="panel-head"><h2>Gameweek ${week.event}</h2>

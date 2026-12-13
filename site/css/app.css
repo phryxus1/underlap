@@ -569,3 +569,10 @@ label.btn { cursor: pointer; }
 .timing-progress { display: grid; gap: var(--s1); font-size: var(--size-sm); color: var(--text-muted); margin-top: var(--s2); }
 .timing-bar { height: 6px; border-radius: 3px; background: var(--surface-raised); overflow: hidden; }
 .timing-bar i { display: block; height: 100%; background: var(--accent); transition: width var(--slow, 0.4s) ease; }
+
+/* 17. Own projections editor (v0.13.0) */
+.proj-edit { margin-top: var(--s2); border-top: 1px solid var(--line); padding-top: var(--s2); }
+.proj-edit summary { cursor: pointer; font-weight: 600; font-size: var(--size-sm); }
+.proj-edit-weeks { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: var(--s1); margin: var(--s2) 0; }
+.proj-edit-weeks input { width: 100%; }
+.pcard.has-own .pcard-xp::after { content: "*"; color: var(--accent); margin-left: 1px; }

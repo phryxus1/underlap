@@ -14,6 +14,6 @@ export function loadSiteData() {
   return {
     meta, rules, myTeam: read("my_team"), players,
     playerById: new Map(players.map((p) => [p.id, p])),
-    projections: { events: raw.events, byId },
+    projections: { events: raw.events, byId, reliableWeeks: raw.reliable_events ?? raw.events.length },
   };
 }
