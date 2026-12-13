@@ -553,3 +553,21 @@ it without knowing. Players or weeks the file lacks keep Underlap's numbers.
 Typed team-number overrides (FPL Joe-style goals / clean-sheet %) were not
 built: they would need the team-to-player step of the model in the browser;
 left in HANDOFF as an idea.
+
+## v0.19.0: colour review and model sweep (13 Dec 2026)
+
+Colours: an automatic WCAG AA contrast check of every page in every theme
+(`tools/contrast_check.py`) found 49 kinds of hard-to-read text. Main cause:
+the accent colour was used as text, and in Chalk (amber) that is unreadable on
+white. Added `--accent-text` (darker in Chalk and Programme), darkened faint
+text in the light themes and lightened it in the dark ones, darkened the
+"hardest fixture" red so white text reads on it, and gave Cyber dark text on its
+red buttons. Also moved the last hard-coded colours from app.css into themes.css
+(brief rule). Result: no failures. Checker kept in tools/ for future pages.
+
+Model: swept 27 single-parameter changes, tuned on GW4-9, checked on GW10-14.
+Every change moved later-week MAE by under 0.2% except `cs_calibration`
+(1.0 looks 0.7% better), rejected because the clean-sheet component is already
+calibrated (0.383 predicted vs 0.378 actual) and MAE favours predicting low.
+Kept all params. Penalty model not built: it can't be backtested fairly with
+free data, and penalty xG is already inside each player's xG share.

@@ -3,12 +3,12 @@
 Read this first if you are continuing the build. It is kept current at every
 checkpoint. The original brief is summarised in "Project brief" at the bottom.
 
-**State (v0.18.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
+**State (v0.19.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
 **phryxus1/underlap**. A GitHub Actions workflow fetches FPL data hourly and publishes `site/` to **GitHub Pages**
 (https://phryxus1.github.io/underlap/, repo made public by the user's choice) and, only if the Cloudflare secrets exist, to a
 Cloudflare Worker (optional; Refresh button and plan sync; edit key for writes); it is confirmed working up to the deploy step, which waits for the user's Cloudflare secrets
 (`SETUP_WEBSITE.md`). Real data to GW15 checked: no page errors, free-transfer estimate matches every real week,
-backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and planner run to GW38 with far weeks faded and the second chip set from GW20. **Next:** the remaining unchecked boxes below (theme review on every page, docs for M2, model improvements). Following managers is untested against real FPL replies until the first hourly run after v0.17.0: check `following.json` via the ci-data branch.
+backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and planner run to GW38 with far weeks faded and the second chip set from GW20. **v0.19.0:** colour review of all 11 pages in all 6 themes with `tools/contrast_check.py` (49 problems fixed, now none), and a parameter sweep of the model (no change worth making; see DECISIONS.md). `following.json` checked against real FPL data (13 Dec). **Next:** only optional items remain (M4 optional polish, model improvements below, Cloudflare checks if the user sets it up). Ask the user which they want.
 
 ## Next, in order (the brief's section 4; "continue" = first unchecked)
 
@@ -74,6 +74,7 @@ python3 -m unittest discover -s pipeline/tests -t .  # 75 tests, no network, ~5 
 python3 -m pipeline.model.backtest --sample          # model accuracy vs the form baseline
 node --test "site/js/tests/*.test.js" "worker/*.test.js"   # 19 tests: planner engine, solver (HiGHS), bonus rules (node 22+, quote the pattern); read site/data/*.json
 python3 tools/screenshot.py http://127.0.0.1:8123/   # needs playwright + Chrome; PNGs go to tools/shots/
+python3 tools/contrast_check.py                      # text readable in every theme on every page; no output = pass
 ```
 
 `run.py` creates `.venv/` and installs `requirements.txt` on first run. Set
@@ -128,7 +129,7 @@ site/
   assets/         logo, favicon, fonts/ (two OFL variable fonts)
   data/           built JSON (ships with sample data so the site works before the first download)
 history/          cache/ (raw API replies), snapshots/ (daily). Kept between runs.
-tools/            screenshot.py (optional dev tool)
+tools/            screenshot.py, contrast_check.py (optional dev tools)
 FEATURES.md       feature backlog mapped to milestones
 ```
 
@@ -235,13 +236,16 @@ Still to do:
 - [x] Substitution arrows (user request, v0.9.2): every planner card has an FPL-style ⇅ button (`.sub-btn`); pressing it highlights legal swap partners green (formation checked with `squadProblems`) and dims the rest; press a green one to swap. `subFrom` / `subTargets` / `onSub` in `js/pages/planner.js`, CSS section 15.
 - [x] Rotation finder (user request, v0.9.1): `js/components/rotation.js` under the fixture ticker. Ranks club pairs by the sum over the chosen range of the better club's fixture each week (Defence = clean-sheet chance, Attack = xG, FPL = 6 - difficulty), shows which club to start each week, the gain over the stronger club alone, and a regular starter (projected 45+ minutes) at the chosen position under a price cap; "Partner for <club>" fixes one club. Ideas to extend: three-club rotations, pairs ranked by gain, "use my current players" shortcut.
 - [x] Fixture ticker custom range (user request, "very important"): From GW / to GW selects over every remaining gameweek plus Next 3/6/10 shortcuts. Gameweeks beyond the 10 projected ones are coloured from the club ratings with the model's own formula (`fixtureFromRatings` in `js/pages/fixtures.js`; needs `league_avg_goals`, `home_factor`, `cs_calibration` from projections.json). v0.9.1.
-- [ ] Review all five themes on every page with `tools/screenshot.py` (pages added in v0.4-0.8 were checked in one or two themes only).
+- [x] Review all six themes on every page (v0.19.0). `python3 tools/contrast_check.py` (server on port 8123) checks WCAG AA text contrast on every page in every theme; it printed 49 problems, now none. Rules learned: use `--accent-text` (not `--accent`) for coloured TEXT, because light themes need a darker accent for text; `--warn-ink` / `--good-ink` for text on warn/good fills; every colour lives in `css/themes.css` (cyber's effect colours are `--scanline`, `--glitch-2`, and `color-mix()` on `--accent`). Re-run the checker after any colour or new-page change.
 - [ ] Optional: richer charts (hover tooltips on the line chart), skeletons inside individual pages, drag-and-drop transfers on the pitch.
 
 ### Model improvements (optional, any time)
 
+v0.19.0 sweep (`DECISIONS.md`): 27 one-parameter changes, tuned on GW4-9 and checked on GW10-14. None beats the current settings by more than 0.2% on the later weeks, except lowering `cs_calibration`, which only wins because MAE rewards under-predicting (it would push clean-sheet points below the real rate). Params unchanged. Real gains need new information, i.e. the items below.
+
+
 - [ ] Previous-season data for priors early in a season (free `vaastav/Fantasy-Premier-League` repo). Before about gameweek 4 the model has little to go on and `backtest` is null.
-- [ ] Explicit penalty model using `penalties_order`.
+- [ ] Explicit penalty model using `penalties_order`. Caveat: the backtest can't judge it fairly (only today's order is known, and the free data has no per-match penalty goals), so it would ship untested.
 - [ ] `element-summary/{id}/` gives per-fixture history per player (exact xG per fixture in double gameweeks); 600+ requests, so only as an optional once-a-day job.
 - [ ] Per-fixture player xPts in `projections.json` if M2's fixture-move feature needs it.
 

@@ -19,6 +19,14 @@
 */
 
 /* Floodlight (default): a pitch at night. Petrol green, chalk white, floodlight amber. */
+/* --accent-text: the accent when used as text; light themes darken it. */
+/* Text on --warn / --good fills. Dark by default; light themes with dark fills override it below. */
+:root {
+  --accent-text: var(--accent);
+  --warn-ink: #2b0f00;
+  --good-ink: #002014;
+}
+
 :root, [data-theme="floodlight"] {
   color-scheme: dark;
   --bg: #0d2229;
@@ -33,7 +41,7 @@
   --accent-ink: #231500;
   --accent-soft: rgba(255, 178, 62, 0.14);
   --good: #63dcae;
-  --bad: #ff8073;
+  --bad: #ff8f84;
   --warn: #f08a4b;
   --info: #86c8ff;
   --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.7);
@@ -42,7 +50,7 @@
   --fdr-2: #8fdcb9; --fdr-2-ink: #06281d;
   --fdr-3: #2a4a55; --fdr-3-ink: #e9f0e8;
   --fdr-4: #f2a28d; --fdr-4-ink: #3a0d04;
-  --fdr-5: #e0503f; --fdr-5-ink: #ffffff;
+  --fdr-5: #c2311f; --fdr-5-ink: #ffffff;
 
   --pos-1: #ffcf70;
   --pos-2: #7fc4ff;
@@ -60,7 +68,7 @@
   --line-strong: rgba(13, 42, 50, 0.3);
   --text: #0d2a32;
   --text-muted: #4d6a70;
-  --text-faint: #7b9296;
+  --text-faint: #5a7175;
   --accent: #f5a524;
   --accent-ink: #231500;
   --accent-soft: rgba(245, 165, 36, 0.2);
@@ -74,12 +82,15 @@
   --fdr-2: #a6e3c6; --fdr-2-ink: #06281d;
   --fdr-3: #dbe3dc; --fdr-3-ink: #0d2a32;
   --fdr-4: #f2a28d; --fdr-4-ink: #3a0d04;
-  --fdr-5: #d9422f; --fdr-5-ink: #ffffff;
+  --fdr-5: #c2311f; --fdr-5-ink: #ffffff;
 
-  --pos-1: #b97800;
+  --pos-1: #8f5d00;
   --pos-2: #1c6fb5;
   --pos-3: #0b7a55;
   --pos-4: #c2382a;
+  --warn-ink: #ffffff;
+  --good-ink: #ffffff;
+  --accent-text: #8a5a00;
 }
 
 /* Midnight: deep navy with an ice-blue accent. */
@@ -92,7 +103,7 @@
   --line-strong: rgba(226, 232, 255, 0.28);
   --text: #e8ecfa;
   --text-muted: #9ba6c9;
-  --text-faint: #6a759c;
+  --text-faint: #7a86ad;
   --accent: #7cc7ff;
   --accent-ink: #04203a;
   --accent-soft: rgba(124, 199, 255, 0.14);
@@ -106,7 +117,7 @@
   --fdr-2: #8fdcb9; --fdr-2-ink: #06281d;
   --fdr-3: #2b365c; --fdr-3-ink: #e8ecfa;
   --fdr-4: #f2a28d; --fdr-4-ink: #3a0d04;
-  --fdr-5: #e0503f; --fdr-5-ink: #ffffff;
+  --fdr-5: #c2311f; --fdr-5-ink: #ffffff;
 
   --pos-1: #ffd27a;
   --pos-2: #7cc7ff;
@@ -124,7 +135,7 @@
   --line-strong: rgba(250, 232, 236, 0.3);
   --text: #f7ecee;
   --text-muted: #c6a7b1;
-  --text-faint: #96737f;
+  --text-faint: #a5838f;
   --accent: #8fd3f7;
   --accent-ink: #082838;
   --accent-soft: rgba(143, 211, 247, 0.14);
@@ -138,7 +149,7 @@
   --fdr-2: #8fdcb9; --fdr-2-ink: #06281d;
   --fdr-3: #4a2a3b; --fdr-3-ink: #f7ecee;
   --fdr-4: #f2a28d; --fdr-4-ink: #3a0d04;
-  --fdr-5: #e0503f; --fdr-5-ink: #ffffff;
+  --fdr-5: #c2311f; --fdr-5-ink: #ffffff;
 
   --pos-1: #ffd27a;
   --pos-2: #8fd3f7;
@@ -156,11 +167,11 @@
   --line-strong: rgba(20, 33, 61, 0.32);
   --text: #14213d;
   --text-muted: #55607a;
-  --text-faint: #858da1;
+  --text-faint: #5f6a83;
   --accent: #d92f3e;
   --accent-ink: #ffffff;
   --accent-soft: rgba(217, 47, 62, 0.12);
-  --good: #0b7a55;
+  --good: #09704e;
   --bad: #b3261e;
   --warn: #b85c00;
   --info: #2457b8;
@@ -172,10 +183,13 @@
   --fdr-4: #f2a28d; --fdr-4-ink: #3a0d04;
   --fdr-5: #c9342a; --fdr-5-ink: #ffffff;
 
-  --pos-1: #a86a00;
+  --pos-1: #8f5a00;
   --pos-2: #2457b8;
   --pos-3: #0b7a55;
   --pos-4: #b3261e;
+  --warn-ink: #ffffff;
+  --good-ink: #ffffff;
+  --accent-text: #b51f2d;
 }
 
 /* Cyber: black glass, signal red, neon edges. Has its own motion (see the end of app.css). */
@@ -188,9 +202,9 @@
   --line-strong: rgba(255, 60, 80, 0.38);
   --text: #f4ecee;
   --text-muted: #b99aa2;
-  --text-faint: #7d626a;
+  --text-faint: #9a7e87;
   --accent: #ff2e4d;
-  --accent-ink: #ffffff;
+  --accent-ink: #12000a;
   --accent-soft: rgba(255, 46, 77, 0.14);
   --good: #4cf0b4;
   --bad: #ff5c6e;
@@ -208,12 +222,15 @@
   --pos-2: #7ad7ff;
   --pos-3: #4cf0b4;
   --pos-4: #ff6b81;
+
+  --scanline: rgba(255, 255, 255, 0.018);
+  --glitch-2: #3399ff;
 }
 
 /* Chart series (player comparison): built from each theme's own colours, so every theme gets matching series.
    Override per theme by setting --series-1..4 inside its block. */
 :root {
-  --series-1: var(--accent);
+  --series-1: var(--accent-text);
   --series-2: var(--info);
   --series-3: var(--good);
   --series-4: var(--bad);
