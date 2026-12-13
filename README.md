@@ -10,7 +10,7 @@ Underlap runs two ways, both free:
   Fantasy Premier League API and opens the site at `http://localhost:8000`.
   The rest of this file explains that way.
 
-Current version: **0.13.0**. Working now: the data download, an overview of your
+Current version: **0.14.0**. Working now: the data download, an overview of your
 team, a sortable player table, Underlap's own points projections to the end of
 the season, the planner with an automatic transfer suggester, a fixture ticker,
 match projections, bonus points and defensive contributions, price changes,

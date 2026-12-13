@@ -9,6 +9,7 @@
 //              bank, freeTransfers },
 //     weeks: { "<event>": { transfers: [{out, in}], chip: null|"wildcard"|"freehit"|"bboost"|"3xc",
 //                           captain, vice, lineup: [11 ids] | null (null = pick the best XI automatically) } },
+//     fixtureMoves: [{ fixture: id, to: event | null }]   // what-if: a match moves to another gameweek (null = no date yet)
 //     overrides: { "<id>": { xpts: { "<event>": number }, mins: number|null } }
 //                 // the user's own numbers instead of the model's, keyed by gameweek so they stay put when
 //                 // the projections move on a week; `mins` only records what the minutes helper was given
@@ -24,9 +25,15 @@
 export const CHIP_LABELS = { wildcard: "Wildcard", freehit: "Free Hit", bboost: "Bench Boost", "3xc": "Triple Captain" };
 
 /** Context for evaluate(), from the object returned by loadData(). */
-export function makeContext(data, overrides = {}) {
+export function makeContext(data, overrides = {}, fixtureMoves = []) {
   const pr = data.projections;
   const events = pr ? pr.events : [];
+  const moved = fixtureMoves && fixtureMoves.length ? movedXpts(data, fixtureMoves) : null;
+  const model = (id, i) => {
+    if (moved) { const v = moved(id, i); if (v != null) return v; }
+    const p = pr && pr.byId.get(id);
+    return p && p.xpts[i] != null ? p.xpts[i] : 0;
+  };
   return {
     rules: data.rules,
     events,
@@ -41,9 +48,63 @@ export function makeContext(data, overrides = {}) {
       const o = overrides[id];
       const own = o && o.xpts && !Array.isArray(o.xpts) ? o.xpts[events[i]] : null;
       if (own != null && own !== "") return Number(own);
-      const p = pr && pr.byId.get(id);
-      return p && p.xpts[i] != null ? p.xpts[i] : 0;
+      return model(id, i);
     },
+  };
+}
+
+/** Fixtures by gameweek, with a plan's what-if moves applied: Map(event|null -> [fixture]). */
+export function fixturesByEvent(fixtures, moves = []) {
+  const to = new Map((moves || []).map((m) => [m.fixture, m.to ?? null]));
+  const out = new Map();
+  for (const f of fixtures) {
+    if (f.finished) continue;
+    const ev = to.has(f.id) ? to.get(f.id) : (f.event ?? null);
+    if (!out.has(ev)) out.set(ev, []);
+    out.get(ev).push({ ...f, event: ev, movedFrom: to.has(f.id) ? (f.event ?? null) : undefined });
+  }
+  return out;
+}
+
+/**
+ * What-if fixture moves, as a function (id, eventIndex) -> xPts, or null when the player's club isn't affected.
+ * Each week's projection is split evenly over the club's matches that week; a moved match takes its share
+ * with it (a match with no projected week uses the player's average per match). Minutes in a double are not
+ * reduced further: rough by design, and the planner says so.
+ */
+export function movedXpts(data, moves) {
+  const pr = data.projections;
+  const events = pr.events;
+  const idx = new Map(events.map((ev, i) => [ev, i]));
+  const moving = new Map(moves.map((m) => [m.fixture, m.to ?? null]));
+  const fixtures = data.fixtures.filter((f) => !f.finished);
+  const affected = new Set();
+  for (const f of fixtures) if (moving.has(f.id)) { affected.add(f.team_h); affected.add(f.team_a); }
+  const count = (team, ev, after) => fixtures.filter((f) => (f.team_h === team || f.team_a === team)
+    && (after && moving.has(f.id) ? moving.get(f.id) : f.event) === ev).length;
+  const cache = new Map();
+  return (id, i) => {
+    const pl = data.playerById.get(id);
+    if (!pl || !affected.has(pl.team)) return null;
+    if (!cache.has(id)) {
+      const p = pr.byId.get(id);
+      const base = p ? p.xpts : events.map(() => 0);
+      const perGame = (ev) => { const n = count(pl.team, ev, false); return idx.has(ev) && n ? base[idx.get(ev)] / n : null; };
+      const played = events.map(perGame).filter((v) => v != null);
+      const avg = played.length ? played.reduce((a, b) => a + b, 0) / played.length : 0;
+      const out = events.map((ev) => {
+        let total = 0;
+        for (const f of fixtures) {
+          if (f.team_h !== pl.team && f.team_a !== pl.team) continue;
+          const now = moving.has(f.id) ? moving.get(f.id) : f.event;
+          if (now !== ev) continue;
+          total += perGame(f.event) ?? avg;
+        }
+        return Math.round(total * 100) / 100;
+      });
+      cache.set(id, out);
+    }
+    return cache.get(id)[i];
   };
 }
 

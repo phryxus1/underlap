@@ -9,7 +9,7 @@ from pathlib import Path
 
 APP_NAME = "Underlap"
 APP_ID = "underlap-fpl"          # returned by /api/status so run.py can recognise its own server
-APP_VERSION = "0.13.0"            # bump at each milestone
+APP_VERSION = "0.14.0"            # bump at each milestone
 SCHEMA_VERSION = 2               # bump when a site/data/*.json contract changes (see DATA_SCHEMA.md)
 
 ROOT = Path(__file__).resolve().parent.parent

@@ -12,7 +12,7 @@ export function loadSiteData() {
   const players = unpack(read("players"));
   const byId = new Map(unpack(raw.players).map((p) => [p.id, { xpts: p.xpts, xmins: p.xmins, total: p.total }]));
   return {
-    meta, rules, myTeam: read("my_team"), players,
+    meta, rules, myTeam: read("my_team"), players, fixtures: unpack(read("fixtures")),
     playerById: new Map(players.map((p) => [p.id, p])),
     projections: { events: raw.events, byId, reliableWeeks: raw.reliable_events ?? raw.events.length },
   };

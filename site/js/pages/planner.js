@@ -9,6 +9,7 @@ import { AnimatedNumber } from "../components/motion.js";
 import { IconSearch, IconClose } from "../components/icons.js";
 import { RateTeam, SolverPanel, TransferChipTiming } from "../components/solver-panel.js";
 import { ProjectionEditor } from "../components/projection-editor.js";
+import { FixtureMoves } from "../components/fixture-moves.js";
 import { loadSetting, saveSetting } from "../lib/storage.js";
 
 const SORT_WEEKS = 10;            // replacement list: sort by projected points over this many weeks
@@ -17,9 +18,11 @@ const SOLVER_DEFAULTS = { horizon: 6, maxHits: 1, ftValue: 1.5, decay: 0.9, alte
 const REPLACEMENTS_SHOWN = 40;
 
 /** Opponents per gameweek per team: Map(event -> Map(team -> [{opp, home}])) */
-function opponentsByEvent(data) {
+function opponentsByEvent(data, moves = []) {
+  const to = new Map((moves || []).map((m) => [m.fixture, m.to ?? null]));
   const out = new Map();
-  for (const f of data.fixtures) {
+  for (const f0 of data.fixtures) {
+    const f = to.has(f0.id) ? { ...f0, event: to.get(f0.id) } : f0;
     if (f.event == null) continue;
     if (!out.has(f.event)) out.set(f.event, new Map());
     const m = out.get(f.event);
@@ -216,12 +219,12 @@ export function PlannerPage({ data }) {
   });
   const [dirty, setDirty] = useState(false);
   const setPlan = (p) => setPlanRaw(p);
-  const ctx = useMemo(() => makeContext(data, plan.overrides || {}), [data, plan.overrides]);
+  const ctx = useMemo(() => makeContext(data, plan.overrides || {}, plan.fixtureMoves || []), [data, plan.overrides, plan.fixtureMoves]);
   const result = useMemo(() => evaluate(plan, ctx), [plan, ctx]);
   const [event, setEvent] = useState(result.weeks[0]?.event);
   const [selected, setSelected] = useState(null);
   const [replacing, setReplacing] = useState(null);
-  const opponents = useMemo(() => opponentsByEvent(data), [data]);
+  const opponents = useMemo(() => opponentsByEvent(data, plan.fixtureMoves), [data, plan.fixtureMoves]);
   useEffect(() => { setSelected(null); setReplacing(null); }, [event]);
   // (hooks stay above the early return below)
   const chipReset = useMemo(() => new Set((data.rules.chips || []).map((c) => c.start_event).filter((ev) => ev > ctx.events[0])), [data, ctx]);
@@ -403,6 +406,7 @@ export function PlannerPage({ data }) {
                           settings=${solverSettings} setSettings=${setSolverSettings} />
           <${RateTeam} data=${data} ctx=${ctx} plan=${plan} fromEvent=${week.event} />
           <${TransferChipTiming} data=${data} ctx=${ctx} plan=${plan} fromEvent=${week.event} settings=${solverSettings} onApply=${applySolved} />
+          <${FixtureMoves} data=${data} ctx=${ctx} plan=${plan} setPlan=${(p) => { setPlan(p); setDirty(true); }} />
           <${ChipTiming} data=${data} ctx=${ctx} plan=${plan} onPick=${(ev, chip) => { setEvent(ev); const next = clonePlan(plan); next.weeks[ev] = { ...(next.weeks[ev] || { transfers: [] }), chip }; setPlan(next); setDirty(true); }} />
           <section class="panel">
             <header class="panel-head"><h2>Plan at a glance</h2></header>

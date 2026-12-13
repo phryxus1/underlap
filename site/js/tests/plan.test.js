@@ -166,3 +166,21 @@ test("own numbers: typed xPts and the minutes helper change the plan's points, k
   assert.ok(half[E[0]] < full.xpts[0] || full.xmins[0] <= 45);
   assert.equal(Object.keys(half).length, E.length);
 });
+
+test("fixture what-if: moving a match makes a blank and a double, and points move with it", () => {
+  const plan = base();
+  const r0 = evaluate(plan, ctx);
+  // A squad player's match in the first planned week, moved to the third.
+  const id = r0.weeks[0].lineup.find((pid) => ctx.xpts(pid, 0) > 2);
+  const team = data.playerById.get(id).team;
+  const f = data.fixtures.find((x) => x.event === E[0] && (x.team_h === team || x.team_a === team));
+  const moves = [{ fixture: f.id, to: E[2] }];
+  const c2 = makeContext(data, {}, moves);
+  assert.equal(c2.xpts(id, 0), 0, "blank in the old week");
+  assert.ok(Math.abs(c2.xpts(id, 2) - (ctx.xpts(id, 0) + ctx.xpts(id, 2))) < 0.02, "double in the new week");
+  const other = r0.weeks[0].lineup.find((pid) => { const t = data.playerById.get(pid).team; return t !== f.team_h && t !== f.team_a; });
+  assert.equal(c2.xpts(other, 0), ctx.xpts(other, 0), "other clubs untouched");
+  const toNowhere = makeContext(data, {}, [{ fixture: f.id, to: null }]);
+  assert.equal(toNowhere.xpts(id, 0), 0);
+  assert.deepEqual(evaluate({ ...plan, fixtureMoves: moves }, c2).problems, []);
+});

@@ -471,3 +471,16 @@ overrides. Approximate (appearance points don't scale linearly) but simple and
 visible: the numbers it writes are in the boxes to adjust. Edited cards show a
 `*` after their points. Editing is in the selected player's panel in the
 planner; the Players page doesn't edit (yet).
+
+## Move-a-fixture what-if (v0.14.0)
+
+Chosen: scale and move, in the browser, no new pipeline output. A club's
+projection for a gameweek is split evenly over its matches that week; a moved
+match carries its share to the new week (`movedXpts` in plan.js). A match with
+no projected week (postponed, no date) uses the player's average per match.
+Minutes in a new double aren't cut (the model uses 0.94 per match for doubles):
+rough, and the panel says so. Considered per-fixture xPts in projections.json:
+more exact, but it would roughly double the file for a what-if tool. Moves live
+in `plan.fixtureMoves = [{fixture, to}]` (to = null means "no date yet") and go
+through `makeContext`, so line-ups, the suggester and chip timing all see them;
+the pitch's opponent labels move too.
