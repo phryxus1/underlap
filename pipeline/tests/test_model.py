@@ -330,14 +330,15 @@ class BacktestAndOutputTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(run_model(CFG, SAMPLE, tmp), "projections")
             data = read_json(Path(tmp) / "projections.json")
-            self.assertEqual(data["events"], list(range(11, 21)))
+            self.assertEqual(data["events"], list(range(11, 39)))      # to the end of the season
+            self.assertEqual(data["reliable_events"], 10)
             self.assertEqual(data["components"], COMPONENTS)
             players = unpack(data["players"])
-            self.assertEqual(len(players[0]["xpts"]), 10)
+            self.assertEqual(len(players[0]["xpts"]), 28)
             self.assertEqual(len(players[0]["next"]), len(COMPONENTS))
-            self.assertAlmostEqual(players[0]["total"], sum(players[0]["xpts"]), delta=0.06)
+            self.assertAlmostEqual(players[0]["total"], sum(players[0]["xpts"]), delta=1.0)   # far weeks are rounded to 0.1
             fixtures = unpack(data["team_fixtures"])
-            self.assertEqual(len(fixtures), 200)
+            self.assertEqual(len(fixtures), 560)        # 28 gameweeks x 20 clubs
             self.assertEqual(len(data["ratings"]), 20)
             self.assertLess(data["backtest"]["mae_model"], data["backtest"]["mae_baseline"])
 

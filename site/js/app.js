@@ -55,7 +55,12 @@ function useRefresh(reload) {
   const start = useCallback(async () => {
     setState((old) => ({ ...old, available: true, running: true, label: "Starting" }));
     try {
-      await startRefresh();
+      const started = await startRefresh();
+      if (!started.ok) {
+        setState((old) => ({ ...old, running: false, label: started.error }));
+        setTimeout(() => setState((old) => (old.running ? old : { ...old, label: "" })), 6000);
+        return;
+      }
       poll(Date.now());
     } catch (e) {
       setState({ available: false, running: false, label: "" });

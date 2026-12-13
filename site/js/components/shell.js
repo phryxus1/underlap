@@ -40,7 +40,7 @@ function RefreshControl({ data, refresh }) {
   return html`
     <div class="refresh">
       <span class="refresh-time" title=${`Data from ${dateTime(updated)}` + (refresh.schedule ? `. Refreshes automatically ${refresh.schedule}.` : "")}>
-        ${refresh.running ? refresh.label || "Refreshing" : label}
+        ${refresh.running ? refresh.label || "Refreshing" : refresh.label || label}
       </span>
       ${refresh.available && html`
         <button class="btn btn-primary" onClick=${refresh.start} disabled=${refresh.running} aria-busy=${refresh.running}>

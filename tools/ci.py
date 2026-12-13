@@ -20,7 +20,7 @@ from pipeline import config  # noqa: E402
 from pipeline.jsonio import read_json  # noqa: E402
 
 SECRETS_FILE = ROOT / ".worker-secrets.json"
-WORKER_SECRETS = {"SITE_PASSWORD": "SITE_PASSWORD", "GH_TOKEN": "DISPATCH_TOKEN"}   # Worker name -> env name
+WORKER_SECRETS = {"SITE_PASSWORD": "SITE_PASSWORD", "GH_TOKEN": "DISPATCH_TOKEN", "EDIT_KEY": "EDIT_KEY"}   # Worker name -> env name
 
 
 def top1k():
@@ -62,7 +62,9 @@ def secrets():
     SECRETS_FILE.write_text(json.dumps(values), encoding="utf-8")
     print(f"Worker secrets to upload: {', '.join(sorted(values)) or 'none'}")
     if "SITE_PASSWORD" not in values and not os.environ.get("ACCESS_TEAM_DOMAIN"):
-        print("::warning::Neither SITE_PASSWORD nor ACCESS_TEAM_DOMAIN is set, so the site will refuse every visitor until one is.")
+        print("No SITE_PASSWORD or Access set: the site is open to anyone with its address (noindex is on).")
+    if "GH_TOKEN" in values and "EDIT_KEY" not in values:
+        print("::notice::No EDIT_KEY secret: anyone with the address can press Refresh (5-minute cooldown) and save plans.")
     return 0
 
 

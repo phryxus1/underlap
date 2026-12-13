@@ -18,7 +18,7 @@ export function ProjectionsPage({ data }) {
       <p class="page-sub">Underlap's expected goals and chances for every match, from each club's attack and defence ratings.</p>
     </header>
     <nav class="gw-tabs" aria-label="Gameweeks">
-      ${pr.events.map((e) => html`<button class=${`gw-tab ${e === event ? "is-on" : ""}`} onClick=${() => setEvent(e)}><span class="gw-tab-label">GW${e}</span></button>`)}
+      ${pr.events.map((e, i) => html`<button class=${`gw-tab ${e === event ? "is-on" : ""} ${i >= pr.reliableWeeks ? "is-far" : ""}`} onClick=${() => setEvent(e)}><span class="gw-tab-label">GW${e}</span></button>`)}
     </nav>
     <div class="table-scroll table-panel">
       <table class="data-table">

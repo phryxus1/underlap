@@ -3,11 +3,12 @@
 Underlap's code is already in your private GitHub repository
 **github.com/phryxus1/underlap**. GitHub downloads the FPL data every 3 hours
 (hourly in the 24 hours before a deadline) and sends the site to Cloudflare,
-which hosts it at an address like `https://underlap.<your-name>.workers.dev`,
-behind a password. Everything here is free; nothing needs a credit card.
+which hosts it at an address like `https://underlap.<your-name>.workers.dev`.
+Anyone with that address can view the site (search engines are told not to
+list it), so just don't share it. Everything here is free; nothing needs a credit card.
 
 You do these steps once, in a web browser. They are the same on Windows and Mac.
-Allow about 20 minutes. Keep a text file open (Notepad on Windows, TextEdit on
+Allow about 15 minutes. Keep a text file open (Notepad on Windows, TextEdit on
 Mac) to paste things into as you go; delete it at the end.
 
 ---
@@ -49,11 +50,12 @@ This lets the website start a refresh and save your plans in the repository, and
 5. Click **Generate token**, then **Generate token** again in the pop-up.
 6. Copy it (starts with `github_pat_`) into your text file, labelled `DISPATCH_TOKEN`.
 
-## Part 4. Choose the site password
+## Part 4. Choose an edit key (1 minute)
 
-Make up a password for the website, for example four random words like
-`kettle-orbit-velvet-ninety`. Put it in your text file, labelled `SITE_PASSWORD`.
-Your browser will ask for it once per device; any user name works (type anything, e.g. `me`).
+The site is open to view, but pressing **Refresh data** or saving a plan uses your GitHub account,
+so those ask for a short key. Make one up, for example `orbit-kettle-42`, and put it in your text
+file labelled `EDIT_KEY`. Each device (laptop, phone) asks for it once the first time you press
+Refresh or save a plan, then remembers it.
 
 ## Part 5. Give the four values to GitHub (3 minutes)
 
@@ -62,7 +64,7 @@ Your browser will ask for it once per device; any user name works (type anything
 3. Do the same for the other three, using these exact names:
    - `CLOUDFLARE_API_TOKEN`
    - `DISPATCH_TOKEN`
-   - `SITE_PASSWORD`
+   - `EDIT_KEY`
 4. You should now see four secrets listed. Delete your text file.
 
 ## Part 6. Start the first run (2 minutes, then wait about 3)
@@ -71,7 +73,7 @@ Your browser will ask for it once per device; any user name works (type anything
 2. Click **Run workflow** (on the right), then the green **Run workflow** button.
 3. After a few seconds a run appears. Click it to watch. It takes about 2–3 minutes. A green tick means it worked.
 4. Click the **refresh** box, then the **Deploy to Cloudflare** step. Near the end it prints your site's address,
-   ending in `.workers.dev`. Open it on your laptop and your phone, enter the password, and bookmark it.
+   ending in `.workers.dev`. Open it on your laptop and your phone and bookmark it.
 
 If the run shows a red cross, tell Claude "the first run failed" and paste the red error line.
 
@@ -82,15 +84,20 @@ If the run shows a red cross, tell Claude "the first run failed" and paste the r
 - **Data refreshes by itself** every 3 hours, hourly in the 24 hours before a deadline, and once a day
   with the top-1K sample. The top bar shows "Updated … ago"; hover over it for the schedule.
 - **Refresh data** on the site asks GitHub for a run right now. It takes 2–3 minutes; the button shows each step.
+  The first time on each device it asks for your edit key. It won't start a new run within 5 minutes of the last one.
 - **Saved plans** follow you between your laptop and phone (they're stored in the private repo, in `plans/plans.json`).
   Export / Import still work as before.
 - **The laptop version still works**: download the repo as a zip (on the repo page: green **Code** button →
   **Download ZIP**) and use `start.bat` / `start.command` as before.
 
-## Optional: Cloudflare Access instead of (or as well as) the password
+## Optional, later: lock the whole site
 
-Access replaces the browser password box with a "send me a code by email" sign-in. Cloudflare's Zero Trust
-setup may ask for a payment card even on its free plan, which is why the password is the default.
+You chose to leave the site open to view. If you change your mind, either:
+
+- **Password (2 minutes):** add a GitHub secret `SITE_PASSWORD` (Part 5) and run the workflow again (Part 6).
+  Each browser then asks for it once; any user name works.
+- **Cloudflare Access** (sign in with a code sent to your email). Cloudflare's Zero Trust setup may ask for a
+  payment card even on its free plan. Steps:
 
 1. In Cloudflare, open **Compute (Workers)** → **underlap** → **Settings** → **Domains & Routes**, or the **Access** tab if
    there is one, and choose **Protect this Worker behind Access** (it walks you through creating a Zero Trust team).
@@ -98,8 +105,7 @@ setup may ask for a payment card even on its free plan, which is why the passwor
 2. Note your team domain (looks like `yourteam.cloudflareaccess.com`).
 3. In GitHub: <https://github.com/phryxus1/underlap/settings/variables/actions> → **New repository variable**:
    `ACCESS_TEAM_DOMAIN` = your team domain, and `ALLOWED_EMAILS` = your email.
-4. Run the workflow again (Part 6). The site then accepts either a valid Access sign-in or the password.
-   To use Access only, delete the `SITE_PASSWORD` secret and run the workflow again.
+4. Run the workflow again (Part 6).
 
 ## Free limits (checked December 2026)
 

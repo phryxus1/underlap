@@ -3,18 +3,18 @@
 Read this first if you are continuing the build. It is kept current at every
 checkpoint. The original brief is summarised in "Project brief" at the bottom.
 
-**State (v0.10.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
-**phryxus1/underlap**. A GitHub Actions workflow fetches FPL data and deploys `site/` to a Cloudflare Worker behind a
-password; it is confirmed working up to the deploy step, which waits for the user's Cloudflare secrets
+**State (v0.11.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
+**phryxus1/underlap**. A GitHub Actions workflow fetches FPL data and deploys `site/` to a Cloudflare Worker (open to view by the
+user's choice; Refresh and plan saving need an edit key); it is confirmed working up to the deploy step, which waits for the user's Cloudflare secrets
 (`SETUP_WEBSITE.md`). Real data to GW15 checked: no page errors, free-transfer estimate matches every real week,
-backtest GW4–14 still beats form in all 11 weeks. **Next:** the unchecked items under "Next, in order" below.
+backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and planner run to GW38 with far weeks faded and the second chip set from GW20. **Next:** the unchecked items under "Next, in order" below.
 
 ## Next, in order (the brief's section 4; "continue" = first unchecked)
 
 - [x] 1. Unpack, run tests, fetch GW16-era data, check everything works (done 13 Dec; nothing stale needed code changes).
 - [x] 2. Website deployment: Worker + workflow + setup guide (done; user still has to do `SETUP_WEBSITE.md`).
-- [ ] 2b. After the user's first deployed run: open the site, check the password prompt, Refresh button progress, plan sync between two browsers, and that the hourly deadline runs appear in the Actions list on a deadline day (Worker cron). Check minutes used at github.com/settings/billing after a week.
-- [ ] 3. 38-gameweek planner (brief 2b): projections to GW38 with far weeks marked less certain, tabs for every remaining gameweek, solver horizon user-set (default 6–8, max ~12), totals/bank/FT to GW38, second-set chips from GW20 (chip windows from the API: first set GW1/2–19, second GW20–38).
+- [ ] 2b. After the user's first deployed run: open the site, check the edit-key prompt, Refresh button progress, plan sync between two browsers, and that the hourly deadline runs appear in the Actions list on a deadline day (Worker cron). Check minutes used at github.com/settings/billing after a week.
+- [x] 3. 38-gameweek planner (brief 2b) (done v0.11.0, see DECISIONS): projections to GW38 with far weeks marked less certain, tabs for every remaining gameweek, solver horizon user-set (default 6–8, max ~12), totals/bank/FT to GW38, second-set chips from GW20 (chip windows from the API: first set GW1/2–19, second GW20–38).
 - [ ] 4. Wildcard / Free Hit timing: solve per candidate week (user plans a GW17 Wildcard).
 - [ ] 5. Then the M2/M3/M4 backlog below (editable xMins/xPts, fixture-move what-if, draft comparison + watchlist, player comparison charts, predicted line-ups, set-piece takers, blank/double overview, mini-league awards, following top managers, more animations).
 - [ ] 6. Optional: "Import projections (CSV)" and typed team-number overrides. Never scrape.
@@ -28,7 +28,8 @@ backtest GW4–14 still beats form in all 11 weeks. **Next:** the unchecked item
                                 -> save cache -> npx wrangler@4 deploy (skipped with a warning until CLOUDFLARE_* secrets exist)
                                 inputs: top1k (bool), share_data (bool: force-push cache + site/data to orphan branch ci-data)
 wrangler.toml                   Worker "underlap", assets = ./site, run_worker_first, cron "40 * * * *"
-worker/index.js                 guard() password (Basic) or Cloudflare Access JWT; /api/status, /api/refresh, /api/top1k (dispatch),
+worker/index.js                 guard(): open unless SITE_PASSWORD (Basic) or Access JWT is configured; editAllowed(): EDIT_KEY for POST/PUT;
+                                 /api/status, /api/refresh, /api/top1k (dispatch),
                                 /api/plans (GET/PUT plans/plans.json via contents API); scheduled(): extra run in the 24 h before a deadline
 worker/worker.test.js           node tests (auth, JWT checks, deadline rule, noindex, foreign POST refused)
 site/.assetsignore              keeps js/tests out of the deployed site
@@ -38,7 +39,8 @@ SETUP_WEBSITE.md                the user's one-time steps
 
 Secrets (GitHub → Settings → Secrets → Actions): `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Edit Cloudflare
 Workers template), `DISPATCH_TOKEN` (fine-grained PAT, this repo, Actions + Contents RW; becomes Worker secret
-`GH_TOKEN`), `SITE_PASSWORD`. Optional variables: `ACCESS_TEAM_DOMAIN`, `ALLOWED_EMAILS`.
+`GH_TOKEN`), `EDIT_KEY` (needed for Refresh / plan saving; the browser asks once per device). Optional secret
+`SITE_PASSWORD` (locks the whole site). Optional variables: `ACCESS_TEAM_DOMAIN`, `ALLOWED_EMAILS`.
 
 Front end in hosted mode: `/api/status` returns `{server: true, hosted: true, poll_ms, refreshing, progress.label
 (current workflow step), schedule, last_run}`; `useRefresh` in `js/app.js` waits up to 60 s for GitHub to list a

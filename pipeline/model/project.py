@@ -104,12 +104,17 @@ def params_cs(result):
     return result.get("cs_calibration", 1.0)
 
 
-def to_json(result, history, backtest=None):
-    """Compact, rounded form written to site/data/projections.json (see DATA_SCHEMA.md)."""
+def to_json(result, history, backtest=None, reliable_events=10):
+    """Compact, rounded form written to site/data/projections.json (see DATA_SCHEMA.md).
+
+    Weeks after the first `reliable_events` are rounded to 1 decimal (they are rough anyway,
+    and it keeps the file small with 20+ weeks).
+    """
     r = lambda v, n=2: round(v, n)
     rows = []
     for pid, p in sorted(result["players"].items()):
-        rows.append([pid, [r(v, 0) for v in p["xmins"]], [r(v) for v in p["xpts"]], r(sum(p["xpts"])),
+        xpts = [r(v, 2 if k < reliable_events else 1) for k, v in enumerate(p["xpts"])]
+        rows.append([pid, [r(v, 0) for v in p["xmins"]], xpts, r(sum(p["xpts"])),
                      r(p["p_start"]), [r(p["next"][c]) for c in COMPONENTS]])
     fixture_rows = []
     for ev in result["events"]:
@@ -122,6 +127,7 @@ def to_json(result, history, backtest=None):
         "generated_at": now_iso(),
         "model_version": MODEL_VERSION,
         "events": result["events"],
+        "reliable_events": min(reliable_events, len(result["events"])),
         "based_on_events": history.events,
         "components": COMPONENTS,
         "players": {"fields": ["id", "xmins", "xpts", "total", "p_start", "next"], "rows": rows},
@@ -161,5 +167,5 @@ def run(cfg, cache_dir, data_dir):
             backtest = run_backtest(bootstrap, fixtures, live, rules, params)["summary"]
         except Exception as e:                        # the backtest is a report, never a blocker
             backtest = {"error": str(e)}
-    write_json(data_dir / "projections.json", to_json(result, history, backtest))
+    write_json(data_dir / "projections.json", to_json(result, history, backtest, params.reliable_horizon))
     return "projections"

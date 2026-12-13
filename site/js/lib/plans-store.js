@@ -6,6 +6,7 @@
 // savedAt; the newer copy wins. A deleted plan leaves a tombstone {deleted: true, savedAt} so the
 // deletion spreads too. On the laptop there is no /api/plans and syncPlans() quietly does nothing.
 import { loadSetting, saveSetting } from "./storage.js";
+import { apiWrite } from "./data.js";
 
 const KEY = "plans";              // { [name]: plan }
 const CURRENT = "plans.current";  // name of the plan open last time
@@ -74,7 +75,7 @@ export async function syncPlans(attempt = 0) {
     saveSetting(KEY, plans);
     saveSetting(DELETED, deleted);
     if (JSON.stringify(merged) === JSON.stringify(remote.plans || {})) return "synced";
-    const put = await fetch("api/plans", {
+    const put = await apiWrite("api/plans", {
       method: "PUT", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ plans: merged, sha: remote.sha }),
     });

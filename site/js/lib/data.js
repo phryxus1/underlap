@@ -23,7 +23,8 @@ async function loadJSON(name) {
 
 /**
  * projections.json -> a shape that is convenient for pages.
- *   events        [11, 12, ...] gameweeks covered; every per-player array lines up with it
+ *   events        [11, 12, ...] gameweeks covered (to GW38); every per-player array lines up with it
+ *   reliableWeeks how many of those are near enough to trust; later ones are shown faded
  *   byId          Map(player id -> {xmins[], xpts[], total, p_start, next: {component: points}})
  *   teamFixtures  [{event, team, opponent, home, goals_for, goals_against, clean_sheet, win, draw, loss}]
  *   ratings, backtest, components   straight from the file
@@ -37,6 +38,7 @@ function readProjections(raw) {
   }
   return {
     events: raw.events, components: raw.components, byId,
+    reliableWeeks: raw.reliable_events ?? raw.events.length,
     teamFixtures: unpack(raw.team_fixtures), ratings: raw.ratings, backtest: raw.backtest,
     leagueAvgGoals: raw.league_avg_goals, homeFactor: raw.home_factor, csCalibration: raw.cs_calibration ?? 1.1,
     basedOnEvents: raw.based_on_events,
@@ -92,14 +94,37 @@ export async function getServerStatus() {
   }
 }
 
+const KEY_STORE = "underlap.editKey";
+
+/**
+ * POST/PUT to the server. On the website, actions that change things may need the edit key:
+ * the first time, the browser asks for it and remembers it on this device.
+ */
+export async function apiWrite(path, init = {}) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    let key = "";
+    try { key = localStorage.getItem(KEY_STORE) || ""; } catch (e) { /* private browsing */ }
+    const res = await fetch(path, { ...init, headers: { ...(init.headers || {}), ...(key ? { "X-Underlap-Key": key } : {}) } });
+    if (res.status !== 401) return res;
+    const body = await res.clone().json().catch(() => ({}));
+    if (!body.need_key) return res;
+    const typed = prompt(key ? "That edit key didn't work. Type it again:" : "Type the site's edit key (you only need to do this once on this device):");
+    if (!typed) return res;
+    try { localStorage.setItem(KEY_STORE, typed.trim()); } catch (e) { /* ignore */ }
+  }
+  return fetch(path, init);
+}
+
 /** Start the optional top-1K sample on the local server. */
 export async function startTop1k() {
-  const res = await fetch("api/top1k", { method: "POST" });
+  const res = await apiWrite("api/top1k", { method: "POST" });
   return res.status === 202 || res.status === 409;
 }
 
-/** Start a refresh on the local server. Resolves to true if one is now running. */
+/** Start a refresh. Resolves to {ok, error}: ok is true if one is now running. */
 export async function startRefresh() {
-  const res = await fetch("api/refresh", { method: "POST" });
-  return res.status === 202 || res.status === 409;
+  const res = await apiWrite("api/refresh", { method: "POST" });
+  if (res.status === 202 || res.status === 409) return { ok: true };
+  const body = await res.json().catch(() => ({}));
+  return { ok: false, error: body.error || `Refresh refused (HTTP ${res.status}).` };
 }

@@ -1,6 +1,6 @@
 // Planner: the squad on a pitch, gameweek by gameweek, with transfers, chips and captaincy.
 // All rules and point totals come from lib/plan.js (tested under node); this file is only the UI.
-import { html, useEffect, useMemo, useState } from "../lib/preact.js";
+import { html, useEffect, useMemo, useRef, useState } from "../lib/preact.js";
 import { dec, money } from "../lib/format.js";
 import { CHIP_LABELS, availableChips, chipTiming, clonePlan, evaluate, makeContext, planFromMyTeam, squadProblems, stateBefore } from "../lib/plan.js";
 import { currentPlanName, deletePlan, exportPlan, importPlan, listPlans, rememberCurrent, savePlan, syncPlans } from "../lib/plans-store.js";
@@ -10,6 +10,7 @@ import { IconSearch, IconClose } from "../components/icons.js";
 import { RateTeam, SolverPanel } from "../components/solver-panel.js";
 import { loadSetting, saveSetting } from "../lib/storage.js";
 
+const SORT_WEEKS = 10;            // replacement list: sort by projected points over this many weeks
 const SOLVER_DEFAULTS = { horizon: 6, maxHits: 1, ftValue: 1.5, decay: 0.9, alternatives: 0 };
 
 const REPLACEMENTS_SHOWN = 40;
@@ -80,7 +81,8 @@ function Replacements({ data, ctx, week, outId, bankBefore, sellPrice, onPick, o
   const [affordable, setAffordable] = useState(true);
   const out = data.playerById.get(outId);
   const budget = bankBefore + sellPrice;
-  const remaining = (id) => { let s = 0; for (let i = week.index; i < ctx.events.length; i++) s += ctx.xpts(id, i); return s; };
+  const end = Math.min(ctx.events.length, week.index + SORT_WEEKS);
+  const remaining = (id) => { let s = 0; for (let i = week.index; i < end; i++) s += ctx.xpts(id, i); return s; };
   const clubs = new Map();
   for (const id of week.squad) if (id !== outId) { const t = data.playerById.get(id).team; clubs.set(t, (clubs.get(t) || 0) + 1); }
   const list = useMemo(() => {
@@ -93,7 +95,7 @@ function Replacements({ data, ctx, week, outId, bankBefore, sellPrice, onPick, o
       .sort((a, b) => b.horizon - a.horizon)
       .slice(0, REPLACEMENTS_SHOWN);
   }, [query, affordable, outId, week.event, budget]);
-  const lastEvent = ctx.events[ctx.events.length - 1];
+  const lastEvent = ctx.events[end - 1];
   return html`
     <section class="panel replace">
       <header class="panel-head">
@@ -224,6 +226,15 @@ export function PlannerPage({ data }) {
     return html`<section class="empty"><h1>No projections yet</h1><p>Refresh the data so the planner has projected points to work with.</p></section>`;
   }
   const week = result.weeks.find((w) => w.event === event) || result.weeks[0];
+  // Weeks beyond the projections' reliable range are faded; gameweeks where a new chip window opens are flagged.
+  const reliableUntil = data.projections ? data.projections.reliableWeeks : ctx.events.length;
+  const isFar = (w) => w.index >= reliableUntil;
+  const chipReset = useMemo(() => new Set((data.rules.chips || []).map((c) => c.start_event).filter((ev) => ev > ctx.events[0])), [data]);
+  const tabsRef = useRef(null);
+  useEffect(() => {
+    const on = tabsRef.current && tabsRef.current.querySelector(".gw-tab.is-on");
+    if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+  }, [week.event]);
 
   const edit = (fn) => {
     const next = clonePlan(plan);
@@ -319,14 +330,16 @@ export function PlannerPage({ data }) {
   return html`
     <header class="page-head">
       <h1>Planner</h1>
-      <p class="page-sub">Projected ${dec(result.total, 1)} points over Gameweeks ${result.weeks[0].event} to ${result.weeks.at(-1).event}${result.hits ? `, after ${result.hits} hit${result.hits > 1 ? "s" : ""}` : ""}.</p>
+      <p class="page-sub">Projected ${dec(result.total, 1)} points over Gameweeks ${result.weeks[0].event} to ${result.weeks.at(-1).event}${result.hits ? `, after ${result.hits} hit${result.hits > 1 ? "s" : ""}` : ""}.${result.weeks.some(isFar) ? " Faded weeks are far ahead and rough." : ""}</p>
     </header>
     <${PlanBar} plan=${plan} setPlan=${(p) => { setPlan(p); }} data=${data} dirty=${dirty} setDirty=${setDirty} />
 
-    <nav class="gw-tabs" aria-label="Gameweeks">
+    <nav class="gw-tabs" aria-label="Gameweeks" ref=${tabsRef}>
       ${result.weeks.map((w) => html`
-        <button class=${`gw-tab ${w.event === week.event ? "is-on" : ""} ${w.problems.length ? "has-problem" : ""}`} onClick=${() => setEvent(w.event)}
-                aria-current=${w.event === week.event ? "true" : null}>
+        <button class=${`gw-tab ${w.event === week.event ? "is-on" : ""} ${w.problems.length ? "has-problem" : ""} ${isFar(w) ? "is-far" : ""} ${chipReset.has(w.event) ? "window-start" : ""}`}
+                onClick=${() => setEvent(w.event)} aria-current=${w.event === week.event ? "true" : null}
+                title=${[chipReset.has(w.event) ? `Gameweek ${w.event}: the second set of chips starts.` : "", isFar(w) ? "Far ahead: a rough projection from club ratings and current form." : ""].filter(Boolean).join(" ") || null}>
+          ${chipReset.has(w.event) && html`<span class="gw-tab-flag">Chips reset</span>`}
           <span class="gw-tab-label">GW${w.event}</span>
           <span class="gw-tab-points">${dec(w.points, 1)}</span>
           <span class="gw-tab-marks">${w.chip ? CHIP_LABELS[w.chip].split(" ").map((s) => s[0]).join("") : ""}${w.transfersMade ? ` ${w.transfersMade}T` : ""}</span>
@@ -374,6 +387,8 @@ export function PlannerPage({ data }) {
                 ${[...new Set([...chips, ...(weekPlan.chip ? [weekPlan.chip] : [])])].map((c) => html`<option value=${c}>${CHIP_LABELS[c] || c}</option>`)}
               </select></label>
             ${weekPlan.chip === "freehit" && html`<p class="panel-note">Free Hit: your squad goes back to normal after this gameweek.</p>`}
+            ${isFar(week) && html`<p class="panel-note">Gameweek ${week.event} is more than ${reliableUntil} weeks away. Its numbers use the same model, but form, injuries and fixture dates will change, so treat them as rough.</p>`}
+            ${chipReset.has(week.event) && html`<p class="panel-note">The second set of chips starts this gameweek: Wildcard, Free Hit, Bench Boost and Triple Captain are available again, and unused first-set chips have expired.</p>`}
             ${week.transfers.length ? html`
               <ul class="transfer-list">
                 ${week.transfers.map((t) => html`

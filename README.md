@@ -9,9 +9,9 @@ Underlap runs two ways, both free:
   Fantasy Premier League API and opens the site at `http://localhost:8000`.
   The rest of this file explains that way.
 
-Current version: **0.10.0**. Working now: the data download, an overview of your
-team, a sortable player table, Underlap's own points projections for the next 10
-gameweeks, the planner with an automatic transfer suggester, a fixture ticker,
+Current version: **0.11.0**. Working now: the data download, an overview of your
+team, a sortable player table, Underlap's own points projections to the end of
+the season, the planner with an automatic transfer suggester, a fixture ticker,
 match projections, bonus points and defensive contributions, price changes,
 your season history (including a luck and captaincy review) and your mini-league (with rivals' squads, ownership and
 differentials), plus
@@ -107,7 +107,7 @@ means the next start is fast and your price history carries on.
 
 ## Using the planner
 
-1. Click **Planner** in the menu. Your squad is on the pitch for the next gameweek; the tabs across the top are the next 10 gameweeks with projected points for each.
+1. Click **Planner** in the menu. Your squad is on the pitch for the next gameweek; the tabs across the top are every gameweek to GW38 with projected points for each (scroll sideways; faded tabs are more than 10 weeks away and rough, and a "Chips reset" flag marks GW20, where the second set of chips starts).
 2. **Make a transfer:** click a player, then **Transfer out**, then **Bring in** next to the player you want. The bank, free transfers and any points hit update straight away.
 3. **Captain and bench:** click a starter and choose **Make captain**. To substitute, press the **⇅** arrows on a player, then the green arrows on the player to swap with.
 4. **Chips:** choose one from the **Chip** list for that gameweek. Only chips you still have, in their allowed weeks, are listed.

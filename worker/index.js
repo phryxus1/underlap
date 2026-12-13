@@ -1,5 +1,7 @@
 // Underlap hosted mode: one Cloudflare Worker that
-//   1. keeps the site private (password, or Cloudflare Access, or both),
+//   1. optionally keeps the site private (password, or Cloudflare Access, or both; with neither the site is
+//      open to anyone with the address, which is the default the user chose), and protects the actions
+//      that change things (Refresh, plan sync) with an optional EDIT_KEY plus a cooldown,
 //   2. serves the static site from ../site (Workers static assets),
 //   3. answers the same /api/status and /api/refresh calls as the laptop server,
 //      by asking GitHub Actions to run the refresh workflow,
@@ -9,7 +11,9 @@
 // No build step: plain ES module. Configuration (see wrangler.toml and SETUP_WEBSITE.md):
 //   vars    GITHUB_REPO ("owner/name"), WORKFLOW_FILE ("refresh.yml"), BRANCH ("main"),
 //           ACCESS_TEAM_DOMAIN (optional, e.g. "anish.cloudflareaccess.com"), ALLOWED_EMAILS (optional, comma list)
-//   secrets SITE_PASSWORD (optional if Access is used), GH_TOKEN (fine-grained token: Actions + Contents read/write)
+//   secrets GH_TOKEN (fine-grained token: Actions + Contents read/write),
+//           EDIT_KEY (optional: needed for Refresh / plan saving; the site asks for it once per device),
+//           SITE_PASSWORD (optional: password for the whole site)
 // Every secret stays here; the browser never sees a token.
 
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
@@ -18,6 +22,7 @@ const PLANS_MAX_BYTES = 900_000;          // GitHub's contents API is happy well
 const POLL_MS = 8000;                     // the site asks for progress this often while a refresh runs
 const DEADLINE_WINDOW_H = 24;             // hourly refreshes start this long before a deadline
 const GITHUB_SCHEDULE_EVERY_H = 3;        // must match the cron in .github/workflows/refresh.yml
+const REFRESH_COOLDOWN_MIN = 5;           // a new manual refresh is refused this soon after the last run started
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
 
@@ -93,7 +98,13 @@ export async function guard(request, env) {
     });
   }
   if (env.ACCESS_TEAM_DOMAIN) return new Response("Sign in through Cloudflare Access.", { status: 403 });
-  return new Response("Underlap isn't set up yet: add the SITE_PASSWORD secret (see SETUP_WEBSITE.md).", { status: 503 });
+  return null;                     // no password and no Access: the site is open (the user's choice)
+}
+
+/** Changing actions need the EDIT_KEY (header X-Underlap-Key) when one is set. */
+export function editAllowed(request, env) {
+  if (!env.EDIT_KEY) return true;
+  return sameText(request.headers.get("X-Underlap-Key") || "", env.EDIT_KEY);
 }
 
 // ---------------------------------------------------------------------------
@@ -158,6 +169,7 @@ async function handleApi(request, env, url) {
   const route = `${request.method} ${url.pathname}`;
   if (request.method === "POST" || request.method === "PUT") {
     if (!sameOrigin(request)) return json(403, { error: "Refused: request did not come from the site." });
+    if (!editAllowed(request, env)) return json(401, { error: "Wrong or missing edit key.", need_key: true });
   }
   if (!env.GH_TOKEN || !env.GITHUB_REPO) {
     if (route === "GET /api/status") return json(200, { app: "underlap-fpl", server: true, hosted: true, configured: false, refreshing: false, progress: { label: "" } });
@@ -176,6 +188,7 @@ async function handleApi(request, env, url) {
       last_run: run ? { status: run.status, conclusion: run.conclusion, started_at: run.run_started_at, url: run.html_url } : null,
       schedule: `every ${GITHUB_SCHEDULE_EVERY_H} hours, hourly in the ${DEADLINE_WINDOW_H} hours before a deadline`,
       plans_sync: true,
+      edit_key: !!env.EDIT_KEY,
       top1k: { running: false, enabled: true, hosted: true },
       status: (await readAsset(env, request, "/data/status.json")) || {},
       error,
@@ -184,7 +197,12 @@ async function handleApi(request, env, url) {
 
   if (route === "POST /api/refresh" || route === "POST /api/top1k") {
     try {
-      if (running(await latestRun(env))) return json(409, { started: false, refreshing: true });
+      const last = await latestRun(env);
+      if (running(last)) return json(409, { started: false, refreshing: true });
+      const ago = last ? (Date.now() - Date.parse(last.run_started_at || last.created_at)) / 60000 : Infinity;
+      if (ago < REFRESH_COOLDOWN_MIN) {
+        return json(429, { started: false, error: `The data was refreshed ${Math.max(1, Math.round(ago))} min ago. Try again in a few minutes.` });
+      }
     } catch { /* try the dispatch anyway */ }
     const ok = await dispatch(env, route === "POST /api/top1k" ? { top1k: "true" } : {});
     return json(ok ? 202 : 502, { started: ok, refreshing: ok });

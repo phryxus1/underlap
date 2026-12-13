@@ -350,6 +350,14 @@ label.btn { cursor: pointer; }
 .gw-tab.has-problem { border-color: var(--bad); }
 .gw-tab-label { font-size: var(--size-xs); font-weight: 600; }
 .gw-tab-points { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; line-height: 1; color: var(--text); }
+.gw-tab { position: relative; }
+.gw-tab.is-far { opacity: var(--far-opacity, 0.55); border-style: dashed; }
+.gw-tab.is-far.is-on, .gw-tab.is-far:hover { opacity: 1; }
+.gw-tab.window-start { margin-left: var(--s2); box-shadow: -2px 0 0 0 var(--accent); }
+.gw-tab-flag { position: absolute; top: -0.55rem; left: 0.3rem; font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--accent); background: var(--bg); padding: 0 0.25rem; border-radius: 3px; white-space: nowrap; }
+.gw-tabs { padding-top: 0.6rem; scroll-snap-type: x proximity; }
+.gw-tab { scroll-snap-align: start; }
 .gw-tab-marks { font-size: 0.66rem; font-weight: 700; color: var(--info); min-height: 1em; }
 
 .planner-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(20rem, 1fr); gap: var(--s5); align-items: start; }

@@ -122,3 +122,28 @@ test("chip timing ranks bench boost by bench points and skips used windows", () 
   assert.ok(t["3xc"].every((o) => o.event >= 20 && o.captain));
   for (const list of Object.values(t)) for (let i = 1; i < list.length; i++) assert.ok(list[i - 1].gain >= list[i].gain);
 });
+
+test("plans run to GW38, and second-set chips are available again from GW20", () => {
+  const r = evaluate(base(), ctx);
+  assert.equal(r.weeks.at(-1).event, 38, "projections and the plan reach the last gameweek");
+  // Chip windows as the API gives them: first set to GW19, second set from GW20.
+  const chips = data.rules.chips;
+  const firstWc = chips.find((c) => c.name === "wildcard" && c.stop_event === 19);
+  const second = chips.filter((c) => c.start_event === 20);
+  assert.ok(firstWc && second.length === 4, "the API lists both chip sets");
+  const plan = base();
+  const early = E.find((ev) => ev <= 19);
+  plan.weeks[early] = { transfers: [], chip: "wildcard" };
+  assert.ok(availableChips(chips, plan, 25).includes("wildcard"), "a first-set Wildcard doesn't use up the second one");
+  assert.ok(!availableChips(chips, plan, Math.min(19, early + 1)).includes("wildcard") || early === 19, "but it is gone for the rest of the first set");
+  plan.weeks[25] = { transfers: [], chip: "wildcard" };
+  plan.weeks[30] = { transfers: [], chip: "bboost" };
+  plan.weeks[33] = { transfers: [], chip: "3xc" };
+  plan.weeks[36] = { transfers: [], chip: "freehit" };
+  assert.ok(!availableChips(chips, plan, 28).includes("wildcard"), "only one Wildcard per set");
+  const out = evaluate(plan, ctx);
+  assert.deepEqual(out.problems, []);
+  const w = (ev) => out.weeks.find((x) => x.event === ev);
+  assert.ok(w(30).points > evaluate(base(), ctx).weeks.find((x) => x.event === 30).points, "Bench Boost adds the bench");
+  assert.equal(w(25).freeTransfers, w(26).freeTransfers, "a Wildcard week leaves saved transfers unchanged");
+});

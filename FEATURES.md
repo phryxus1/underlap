@@ -12,7 +12,7 @@ Status: **done**, **M2** / **M3** / **M4** (planned milestone), or **no** (canno
 
 | Feature | Seen on | Status | Notes |
 | --- | --- | --- | --- |
-| Expected points per player, 10 gameweeks ahead | Solio, FPL Review, Copilot, FFHub | **done** (M1) | `pipeline/model/`, backtested |
+| Expected points per player, to GW38 (first 10 weeks marked reliable) | Solio, FPL Review, Copilot, FFHub | **done** (M1) | `pipeline/model/`, backtested |
 | Expected minutes and start probability | Solio, FPL Review, fpl.team | **done** (M1) | from recent games, flags and news |
 | Team goal, clean-sheet and win probabilities per fixture | fpl.page, Scout | **done** (M1 data), page in M3 | `projections.json` → `team_fixtures` |
 | Points breakdown (where a player's xPts come from) | Solio | **done** (tooltip), fuller view M3 | |

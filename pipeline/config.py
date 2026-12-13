@@ -9,7 +9,7 @@ from pathlib import Path
 
 APP_NAME = "Underlap"
 APP_ID = "underlap-fpl"          # returned by /api/status so run.py can recognise its own server
-APP_VERSION = "0.10.0"            # bump at each milestone
+APP_VERSION = "0.11.0"            # bump at each milestone
 SCHEMA_VERSION = 2               # bump when a site/data/*.json contract changes (see DATA_SCHEMA.md)
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -37,7 +37,7 @@ DEFAULTS = {
         "rival_squads_max": 50,           # skip rival squads for leagues bigger than this
     },
     "appearance": {"theme": "floodlight"},      # default colour theme; ids are listed in site/js/lib/theme.js
-    "planner": {"horizon_default": 6, "horizon_max": 10, "transfer_hit_cost": 4},
+    "planner": {"horizon_default": 6, "horizon_max": 12, "transfer_hit_cost": 4},
     "model": {"defensive_contribution_threshold": {"GKP": None, "DEF": 10, "MID": 12, "FWD": 12}},
     "heavy_jobs": {"top1k_sample": {"enabled": False, "sample_size": 1000, "min_hours_between_runs": 24}},
     "images": {},

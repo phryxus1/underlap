@@ -210,7 +210,8 @@ gameweek exists and the cache has data. Loaded by `readProjections()` in
 {
   "generated_at": ISO,
   "model_version": "1.0",
-  "events": [11, 12, ..., 20],          // gameweeks covered; every per-player array lines up with this
+  "events": [11, 12, ..., 38],          // gameweeks covered, to the end of the season; every per-player array lines up with this
+  "reliable_events": 10,                // the first N are "near"; the site fades later weeks. Their xpts are rounded to 0.1
   "based_on_events": [1, ..., 10],      // finished gameweeks the model learned from
   "components": ["appearance", "goals", "assists", "clean_sheet", "goals_conceded",
                  "saves", "bonus", "defensive_contribution", "cards"],

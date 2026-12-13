@@ -364,3 +364,45 @@ workflow still fetches and checks the data and skips the deploy with a warning.
 **Debug data branch.** Running the workflow with `share_data` ticked force-pushes
 the downloaded cache and built `site/data` to an orphan `ci-data` branch. That's
 how a build workspace that can't reach FPL gets real data.
+
+**Change, same day: the site is open to view (user's decision).** Anish said the
+site holds nothing personal and the address won't be shared, so viewing needs no
+password or Access. `SITE_PASSWORD` and Access still work if set later (the guide
+keeps them as an optional section), but with neither set the Worker now serves
+everyone instead of failing closed. `noindex` stays (meta tag + `X-Robots-Tag`).
+What stays protected are the actions that use the GitHub token: Refresh / top-1K
+(`workflow_dispatch`) and saving plans (`PUT /api/plans`). They need the
+`EDIT_KEY` secret, sent as `X-Underlap-Key`; the browser asks for it once per
+device (`apiWrite` in `js/lib/data.js`, kept in localStorage). Reasons: an open
+dispatch endpoint could burn the free Actions minutes, and an open PUT could wipe
+saved plans. Manual refreshes also have a 5-minute cooldown after the last run,
+key or no key. If `EDIT_KEY` is left unset, those actions are open too (the
+workflow prints a notice).
+
+## 38-gameweek planner (v0.11.0, 13 Dec 2026)
+
+**Projections run to GW38** (`params.horizon = 38`). The model already computes
+every fixture from the club ratings, so far weeks use exactly the same formula
+the Fixtures page used for its ratings-only weeks; nothing new was needed in the
+maths. Cost: about 1 s for the whole refresh, `projections.json` 114 KB → 204 KB
+(weeks after the 10th are rounded to 0.1).
+
+**"Reliable" = the first 10 weeks** (`params.reliable_horizon`, written as
+`reliable_events`). Later tabs (planner, Matches) are faded with dashed borders,
+and the week panel says the numbers are rough. Ten matches the old horizon, where
+the backtest was done.
+
+**Solver horizon max 12, default stays 6.** Measured on the real GW16 data: 6
+weeks 4.0 s, 8 weeks 4.1 s, 12 weeks 4.9 s (the pool pruning keeps it small), so
+12 is affordable. Manual planning, totals, bank and free transfers run across
+every week to GW38 (the engine already replayed every week in `ctx.events`).
+
+**Replacement list sorts by the next 10 weeks**, not to GW38: with 23 weeks left,
+"to the end of the season" would favour long-term holds over the transfer the
+user is actually making.
+
+**Second chip set.** Chip windows come from `rules.chips` (API: first set
+GW1/2–19, second GW20–38). `availableChips` already checked windows, so a
+first-set Wildcard doesn't use the second; a node test now proves it with the
+real windows, plus a full plan with all four second-set chips to GW38. The
+planner flags GW20 "Chips reset" and explains it in the week panel.

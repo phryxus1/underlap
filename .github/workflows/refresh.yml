@@ -86,6 +86,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
           DISPATCH_TOKEN: ${{ secrets.DISPATCH_TOKEN }}
+          EDIT_KEY: ${{ secrets.EDIT_KEY }}
           ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
           ALLOWED_EMAILS: ${{ vars.ALLOWED_EMAILS }}
         run: |

@@ -6,9 +6,18 @@ import worker, { guard, accessEmail, wantExtraRefresh } from "./index.js";
 const basic = (pw) => ({ Authorization: "Basic " + btoa(`me:${pw}`) });
 const req = (path = "/", headers = {}, init = {}) => new Request(`https://underlap.example.workers.dev${path}`, { headers, ...init });
 
-test("not configured: refuses everything", async () => {
-  const res = await guard(req(), {});
-  assert.equal(res.status, 503);
+test("no password and no Access: the site is open", async () => {
+  assert.equal(await guard(req(), {}), null);
+});
+
+test("edit key: changing actions need it when set", async () => {
+  const env = { EDIT_KEY: "k", GH_TOKEN: "t", GITHUB_REPO: "o/r", WORKFLOW_FILE: "refresh.yml", BRANCH: "main",
+    ASSETS: { fetch: async () => new Response("{}") } };
+  const without = await worker.fetch(req("/api/refresh", {}, { method: "POST" }), env);
+  assert.equal(without.status, 401);
+  assert.equal((await without.json()).need_key, true);
+  const wrong = await worker.fetch(req("/api/plans", { "X-Underlap-Key": "nope" }, { method: "PUT", body: "{}" }), env);
+  assert.equal(wrong.status, 401);
 });
 
 test("password: right one passes, wrong or missing asks again", async () => {

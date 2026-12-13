@@ -9,7 +9,8 @@ from dataclasses import dataclass, fields
 
 @dataclass
 class Params:
-    horizon: int = 10                     # gameweeks projected
+    horizon: int = 38                     # gameweeks projected (38 = to the end of the season)
+    reliable_horizon: int = 10            # weeks after this are shown faded: same formula, but fixtures, form and news can change a lot
 
     # --- team ratings (teams.py) ---
     team_halflife_matches: float = 10.0   # a match this many games ago counts half as much

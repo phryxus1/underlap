@@ -24,7 +24,7 @@
 
   "planner": {
     "horizon_default": 6,
-    "horizon_max": 10,
+    "horizon_max": 12,
     "transfer_hit_cost": 4
   },
 
