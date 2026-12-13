@@ -1,11 +1,15 @@
 # Underlap: a private FPL planner
 
-Underlap runs on your own laptop. It downloads data from the public Fantasy
-Premier League API, builds the site's data files, and opens the site in your
-browser at `http://localhost:8000`. Nothing is published online and it costs
-nothing to run.
+Underlap runs two ways, both free:
 
-Current version: **0.9.2**. Working now: the data download, an overview of your
+- **As a private website** you can open on your laptop or phone. GitHub downloads
+  the FPL data every few hours and Cloudflare hosts the site behind a password.
+  One-time setup: follow **`SETUP_WEBSITE.md`** step by step.
+- **On your own laptop**, offline-capable: it downloads data from the public
+  Fantasy Premier League API and opens the site at `http://localhost:8000`.
+  The rest of this file explains that way.
+
+Current version: **0.10.0**. Working now: the data download, an overview of your
 team, a sortable player table, Underlap's own points projections for the next 10
 gameweeks, the planner with an automatic transfer suggester, a fixture ticker,
 match projections, bonus points and defensive contributions, price changes,

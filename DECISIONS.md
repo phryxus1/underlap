@@ -274,3 +274,93 @@ Parameter sensitivity was checked one at a time (halve / double each). Only
 minutes decay and the strength-prior slope moved MAE by more than 0.01; the
 rest are flat, so the defaults are not finely tuned to these seven gameweeks.
 Reproduce with `python -m pipeline.model.backtest`.
+
+### Backtest re-run on real data to GW14 (13 Dec 2026, v0.10.0)
+
+GW15 was still in progress, so the walk-forward test covers GW4–14 (11 weeks,
+4,177 predictions). No parameters were changed.
+
+| | Model | Form baseline |
+| --- | --- | --- |
+| MAE, active players | **1.872** | 2.042 |
+| RMSE, active players | **2.699** | 2.953 |
+| MAE, all players | **1.110** | 1.208 |
+
+8.3% better on MAE (was 10.0% on GW4–10) and the model wins all 11 weeks. The
+lead is smaller in GW11–14 (1.94–2.05 vs 1.99–2.13) than in GW4–10; worth a
+look at the minutes decay if GW15–18 narrow it further. Bias +0.05 points.
+Per source, predicted vs actual: appearance 1.34 / 1.30, goals 0.33 / 0.32,
+assists 0.17 / 0.19, clean sheets 0.38 / 0.38, bonus 0.19 / 0.16, defensive
+contribution 0.18 / 0.19.
+
+**Free-transfer estimate checked against real hits to GW15.** The user's
+history: GW10 2 transfers (-4), GW11 1, GW12 0, GW13 2 (no hit), GW14 1, GW15 0.
+The rule (+1 a week, cap 5, WC/FH weeks unchanged) gives 1, 1, 2, 1, 1 free
+transfers for GW11–15: every week matches, and it predicts 2 for GW16.
+
+## Hosting (v0.10.0, 13 Dec 2026)
+
+**One Cloudflare Worker with static assets, not Cloudflare Pages.** The brief
+suggested Pages. A Worker serves the same `site/` folder for free and adds four
+things Pages would need extra parts for: the privacy check runs in front of every
+file (`run_worker_first`), the `/api/*` endpoints live in the same place, an
+hourly cron trigger is built in, and Cloudflare's own docs now steer new projects
+to Workers. The site is at `https://underlap.<subdomain>.workers.dev`.
+
+**Deployed from GitHub Actions with `wrangler deploy`, not Cloudflare's Git
+integration.** Pages' Git builds are capped at 500 a month; a data refresh every
+3 hours plus deadline days would get close. Direct deploys have no such cap and
+only upload changed files.
+
+**Fetched data is not committed.** Committing `bootstrap-static` (1.8 MB) on every
+run would add over half a gigabyte of history a month. The workflow keeps
+`history/cache`, `history/snapshots` and `site/data/top1k.json` in the Actions
+cache (restored at the start of each run, saved at the end). Price snapshots are
+the only history that can't be re-downloaded, so the daily run also commits
+`history/snapshots/` to the repo. If the Actions cache is evicted, the next run
+simply downloads every gameweek again (64 requests, about 30 seconds).
+
+**FPL answers GitHub's runners.** Confirmed on the first run (13 Dec 2026): 64
+requests, no refusals. The Worker-as-fetcher and laptop-push fallbacks were not
+needed.
+
+**Schedule and budget.** GitHub cron every 3 hours (`10 */3 * * *`), plus the
+Worker's hourly cron asking for an extra run in the 24 hours before a deadline
+(skipping hours GitHub already covers), plus one daily run at 05:25 UTC with the
+top-1K sample (after FPL's overnight price changes, so that day's snapshot has
+the new prices). A normal run takes about 1 minute of runner time (billed 1–2),
+the daily one about 10. Estimate per month: 240 × 2 + ~80 deadline runs × 2 +
+30 × 10 ≈ 950 of the 2,000 free minutes. Each run writes its numbers to the job
+summary, so it's easy to check.
+
+**Privacy: a password first, Cloudflare Access optional.** Access needs a Zero
+Trust organisation, and Cloudflare may ask for a payment card to create one
+even on the free plan; the brief says no paid anything and Anish is new to all
+of this. So the Worker asks for a password (HTTP Basic auth, any user name,
+compared in constant time) stored as a Worker secret. If `ACCESS_TEAM_DOMAIN`
+is set, a valid Access token (signature checked against the team's published
+keys, issuer, expiry, optional email list) also lets you in. With neither set,
+the Worker refuses everything (fails closed). Every response also carries
+`X-Robots-Tag: noindex` and the page already has a `noindex` meta tag.
+
+**Refresh button = `workflow_dispatch` through the Worker.** The GitHub token
+(fine-grained, this repo only, Actions + Contents read/write) is a Worker
+secret; the browser never sees it. `/api/status` reports the latest run and the
+step it's on, so the button shows real progress. POSTs must come from the
+site's own origin.
+
+**Saved plans sync through the repo.** `GET/PUT /api/plans` reads and writes
+`plans/plans.json` in the private repo with the same token (commit message has
+`[skip ci]`, and `plans/**` is excluded from the push trigger). Each plan has
+`savedAt`; the newer copy wins and deletions leave a tombstone. Considered a
+private Gist: it would need a second token scope for no gain. Cloudflare KV
+would also work but adds another thing to set up.
+
+**One-time setup is in `SETUP_WEBSITE.md`**: four GitHub secrets
+(`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `DISPATCH_TOKEN`,
+`SITE_PASSWORD`) and one manual run. Until the Cloudflare secrets exist, the
+workflow still fetches and checks the data and skips the deploy with a warning.
+
+**Debug data branch.** Running the workflow with `share_data` ticked force-pushes
+the downloaded cache and built `site/data` to an orphan `ci-data` branch. That's
+how a build workspace that can't reach FPL gets real data.

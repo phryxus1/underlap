@@ -3,7 +3,52 @@
 Read this first if you are continuing the build. It is kept current at every
 checkpoint. The original brief is summarised in "Project brief" at the bottom.
 
-**State (v0.9.2, 17 Nov 2026):** every milestone has its core done. M0 pipeline, M1 projections (backtested), M2 planner + HiGHS solver + Rate my team, M3 all stats pages (Fixtures, Matches, Gameweek, Prices, My season with luck review, League with rivals, Top 1K), M4 motion basics. **Next, in order:** (1) the user checks the pages that could only be tested with made-up data (League rivals section, Top 1K sample, Prices history after two days) and reports problems; (2) M2 extras: chip suggestions, draft comparison, editable projections, fixture-move what-if; (3) M4 theme review on every page. Unchecked boxes under **Next** are the to-do list.
+**State (v0.10.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
+**phryxus1/underlap**. A GitHub Actions workflow fetches FPL data and deploys `site/` to a Cloudflare Worker behind a
+password; it is confirmed working up to the deploy step, which waits for the user's Cloudflare secrets
+(`SETUP_WEBSITE.md`). Real data to GW15 checked: no page errors, free-transfer estimate matches every real week,
+backtest GW4–14 still beats form in all 11 weeks. **Next:** the unchecked items under "Next, in order" below.
+
+## Next, in order (the brief's section 4; "continue" = first unchecked)
+
+- [x] 1. Unpack, run tests, fetch GW16-era data, check everything works (done 13 Dec; nothing stale needed code changes).
+- [x] 2. Website deployment: Worker + workflow + setup guide (done; user still has to do `SETUP_WEBSITE.md`).
+- [ ] 2b. After the user's first deployed run: open the site, check the password prompt, Refresh button progress, plan sync between two browsers, and that the hourly deadline runs appear in the Actions list on a deadline day (Worker cron). Check minutes used at github.com/settings/billing after a week.
+- [ ] 3. 38-gameweek planner (brief 2b): projections to GW38 with far weeks marked less certain, tabs for every remaining gameweek, solver horizon user-set (default 6–8, max ~12), totals/bank/FT to GW38, second-set chips from GW20 (chip windows from the API: first set GW1/2–19, second GW20–38).
+- [ ] 4. Wildcard / Free Hit timing: solve per candidate week (user plans a GW17 Wildcard).
+- [ ] 5. Then the M2/M3/M4 backlog below (editable xMins/xPts, fixture-move what-if, draft comparison + watchlist, player comparison charts, predicted line-ups, set-piece takers, blank/double overview, mini-league awards, following top managers, more animations).
+- [ ] 6. Optional: "Import projections (CSV)" and typed team-number overrides. Never scrape.
+
+## Hosted mode (v0.10.0)
+
+```
+.github/workflows/refresh.yml   cron every 3 h + 05:25 UTC daily (top-1K + snapshot commit) + workflow_dispatch + push to main
+                                restore actions/cache (history/cache, history/snapshots, site/data/top1k.json)
+                                -> python3 run.py --fetch-only -> tools/ci.py check (job summary; fails the run at the end if FPL unreachable)
+                                -> save cache -> npx wrangler@4 deploy (skipped with a warning until CLOUDFLARE_* secrets exist)
+                                inputs: top1k (bool), share_data (bool: force-push cache + site/data to orphan branch ci-data)
+wrangler.toml                   Worker "underlap", assets = ./site, run_worker_first, cron "40 * * * *"
+worker/index.js                 guard() password (Basic) or Cloudflare Access JWT; /api/status, /api/refresh, /api/top1k (dispatch),
+                                /api/plans (GET/PUT plans/plans.json via contents API); scheduled(): extra run in the 24 h before a deadline
+worker/worker.test.js           node tests (auth, JWT checks, deadline rule, noindex, foreign POST refused)
+site/.assetsignore              keeps js/tests out of the deployed site
+tools/ci.py                     top1k | check | secrets | prune (used by the workflow)
+SETUP_WEBSITE.md                the user's one-time steps
+```
+
+Secrets (GitHub → Settings → Secrets → Actions): `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` (Edit Cloudflare
+Workers template), `DISPATCH_TOKEN` (fine-grained PAT, this repo, Actions + Contents RW; becomes Worker secret
+`GH_TOKEN`), `SITE_PASSWORD`. Optional variables: `ACCESS_TEAM_DOMAIN`, `ALLOWED_EMAILS`.
+
+Front end in hosted mode: `/api/status` returns `{server: true, hosted: true, poll_ms, refreshing, progress.label
+(current workflow step), schedule, last_run}`; `useRefresh` in `js/app.js` waits up to 60 s for GitHub to list a
+requested run. `plans-store.js` `syncPlans()` merges by `savedAt` with tombstones (`mergePlans` is node-tested);
+the planner calls it on open, save and delete. On the laptop `/api/plans` 404s and sync is a no-op.
+
+**Getting real data into a workspace that can't reach FPL:**
+`gh api -X POST repos/phryxus1/underlap/actions/workflows/refresh.yml/dispatches -f ref=main -F 'inputs[share_data]=true'`,
+wait ~2 min, `git clone --depth 1 -b ci-data https://github.com/phryxus1/underlap`, copy its `history/cache` into
+`history/cache/` (gitignored) and build with `model.run` + `build.build_all` (see `pipeline/refresh.py`).
 
 ## How to work on this project
 
@@ -12,7 +57,7 @@ checkpoint. The original brief is summarised in "Project brief" at the bottom.
 - After each milestone (and midway through big ones): run the tests, update this file, zip the folder, send the zip.
 - The build workspace cannot reach the FPL API. The user's laptop can (confirmed working 17 Nov 2026). `pipeline/tests/fixtures/` is a copy of the user's real `history/cache/` after Gameweek 10 of 2026/27: use it as the source of truth for field names.
 - Never leave a page half-working: hide it behind its flag in `site/js/flags.js`.
-- Do not publish the site anywhere. Deliver a zip.
+- The site is published only through the workflow in the private repo. Still deliver a zip at each checkpoint (the user asked for both).
 - The user asked for features from many tools, paid and free, as far as is possible for free. `FEATURES.md` is the agreed backlog with a milestone for each item. Check it before starting a milestone.
 - The user wants the theme to stay easy to change: never hard-code a colour outside `site/css/themes.css`.
 
@@ -20,9 +65,9 @@ checkpoint. The original brief is summarised in "Project brief" at the bottom.
 
 ```
 python3 run.py --sample --no-browser --port 8123     # serve the bundled sample data (10 real gameweeks)
-python3 -m unittest discover -s pipeline/tests -t .  # 67 tests, no network, ~5 s
+python3 -m unittest discover -s pipeline/tests -t .  # 75 tests, no network, ~5 s
 python3 -m pipeline.model.backtest --sample          # model accuracy vs the form baseline
-node --test "site/js/tests/*.test.js"                # 12 tests: planner engine, solver (HiGHS), bonus rules (node 22+, quote the pattern); read site/data/*.json
+node --test "site/js/tests/*.test.js" "worker/*.test.js"   # 19 tests: planner engine, solver (HiGHS), bonus rules (node 22+, quote the pattern); read site/data/*.json
 python3 tools/screenshot.py http://127.0.0.1:8123/   # needs playwright + Chrome; PNGs go to tools/shots/
 ```
 
@@ -203,18 +248,6 @@ Still to do:
 - Before gameweek 1 there is no history: every player projects 0 minutes. The planner needs previous-season priors to be useful pre-season.
 - Opening `site/index.html` as a file does not work (ES modules need http). The page explains this.
 
-## Putting it online privately later (not built)
-
-The `site/` folder is a complete static site with relative addresses, so it can
-be hosted from any sub-folder. Options to note for the user when the time comes:
-
-1. **GitHub Pages from a private repository** (needs a paid GitHub plan for private Pages; on the free plan the repository must be public, though the page can be left unlinked and `noindex` is already set). A scheduled GitHub Action would run `python run.py --fetch-only` and publish `site/`.
-2. **Cloudflare Pages or Netlify with access rules** (free tiers; Cloudflare Access can restrict by email).
-3. **Tailscale or similar** to reach the laptop's local server from a phone without publishing anything.
-
-On static hosting the Refresh button hides itself (no `/api/status`), and data
-updates only when the scheduled job runs.
-
 ## Project brief (summary of the user's requirements)
 
 - Private FPL planner and stats site, runs locally, costs nothing, no API keys, no hosting.
@@ -226,4 +259,5 @@ updates only when the scheduled job runs.
 - Features: as many as feasible from Solio, FPL Review, FPL Copilot, fpl.page, fpl.team, LiveFPL (not live rank), Fantasy Football Hub, both their paid and free tiers. See `FEATURES.md`.
 - Theme must be easy to change.
 - User: first-year engineering student with some Python; needs plain step-by-step instructions; Windows or Mac unknown, support both. Team ID 1738, mini-league 336218.
-- Milestones: M0 skeleton, M1 projections, M2 planner + solver (headline), M3 stats pages, M4 polish. Out of scope: AI chat, articles, live rank, deployment.
+- Milestones: M0 skeleton, M1 projections, M2 planner + solver (headline), M3 stats pages, M4 polish. Out of scope: AI chat, articles, live rank, paid odds feeds.
+- Dec 2026 brief: private website (done as hosted mode), planner to GW38 with second-set chips, WC/FH timing, then the backlog. Work rules: decide and log in DECISIONS.md, checkpoint with tests + this file + a zip, no code in chat, short replies, numbered steps for anything the user does (Windows and Mac), zero cost.
