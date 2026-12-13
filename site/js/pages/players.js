@@ -1,6 +1,7 @@
 // Players: a sortable, filterable table of every player in the game.
 // M3 grows this into the full player database (per-90 views, comparison charts).
 import { html, useMemo, useState } from "../lib/preact.js";
+import { difficultyRater, modeForPosition } from "../lib/difficulty.js";
 import { useWatchlist } from "../lib/watchlist.js";
 import { PlayerCompare } from "../components/player-compare.js";
 import { ImportProjections } from "../components/import-projections.js";
@@ -76,11 +77,20 @@ function StatusFlag({ player }) {
     <span class="visually-hidden">${label}: ${player.news}</span>${chance != null && chance < 100 ? `${chance}%` : "!"}</span>`;
 }
 
-function NextFixtures({ data, list }) {
+/**
+ * Next fixtures as coloured chips, same rule as the planner cards and the Fixtures page:
+ * goalkeepers and defenders by clean-sheet chance, midfielders and forwards by expected goals.
+ * FPL's own 1-5 rating only when there are no projections.
+ */
+function NextFixtures({ data, player, list, rate }) {
   if (!list || !list.length) return html`<span class="muted">No fixture</span>`;
-  return html`<span class="fixtures">${list.slice(0, FIXTURES_SHOWN).map((f) => html`
-    <span class=${`fdr fdr-${f.difficulty}`} title=${`Gameweek ${f.event}, ${f.home ? "home" : "away"}`}>
-      ${data.teamById.get(f.opponent).short_name}<small>${f.home ? "H" : "A"}</small></span>`)}</span>`;
+  const mode = modeForPosition(player.element_type);
+  return html`<span class="fixtures">${list.slice(0, FIXTURES_SHOWN).map((f) => {
+    const r = rate(player.team, f.opponent, f.home, mode);
+    const what = r ? (mode === "attack" ? `${dec(r.value, 1)} expected goals` : `${Math.round(r.value * 100)}% clean-sheet chance`) : `FPL difficulty ${f.difficulty}`;
+    return html`<span class=${`fdr fdr-${r ? r.band : f.difficulty}`} title=${`Gameweek ${f.event}, ${data.teamById.get(f.opponent).name} ${f.home ? "at home" : "away"}: ${what}`}>
+      ${data.teamById.get(f.opponent).short_name}<small>${f.home ? "H" : "A"}</small></span>`;
+  })}</span>`;
 }
 
 /** One plain sentence on how far to trust the projections, from the model's own backtest. */
@@ -112,6 +122,7 @@ export function PlayersPage({ data }) {
   const [limit, setLimit] = useState(PAGE_SIZE);
 
   const upcoming = useMemo(() => upcomingByTeam(data.fixtures, data.meta.next_event || 1), [data]);
+  const rate = useMemo(() => difficultyRater(data.projections), [data]);
   const priceSteps = useMemo(() => {
     const top = Math.max(...data.players.map((p) => p.now_cost));
     const steps = [];
@@ -244,7 +255,7 @@ export function PlayersPage({ data }) {
                   </span>
                 </th>
                 ${columns.map((c) => html`<td class=${`num ${sort.key === c.key ? "is-sorted" : ""}`} title=${c.title ? c.title(p) : null}>${c.show(p)}</td>`)}
-                <td class="col-fixtures"><${NextFixtures} data=${data} list=${upcoming.get(p.team)} /></td>
+                <td class="col-fixtures"><${NextFixtures} data=${data} player=${p} list=${upcoming.get(p.team)} rate=${rate} /></td>
               </tr>`)}
           </tbody>
         </table>

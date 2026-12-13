@@ -588,5 +588,5 @@ forwards by expected goals (Attack view), because that is where each scores
 points. Hover shows the number. Doubles show two chips (H/A dropped on phones
 to fit); blanks say "No game". Moved fixtures (what-if) are coloured too. Band
 logic moved to `js/lib/difficulty.js`, shared with the Fixtures page. Without
-projections it falls back to FPL's 1-5 rating. Not changed: the Players page
-fixture strip still uses FPL's rating; could switch to the same rule later.
+projections it falls back to FPL's 1-5 rating. v0.20.1: the Players page "Next 3" strip now uses the same rule (user agreed);
+FPL's rating remains only as the Fixtures page's explicit "FPL difficulty" view.
