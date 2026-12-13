@@ -1,6 +1,7 @@
 // Players: a sortable, filterable table of every player in the game.
 // M3 grows this into the full player database (per-90 views, comparison charts).
 import { html, useMemo, useState } from "../lib/preact.js";
+import { useWatchlist } from "../lib/watchlist.js";
 import { dec, int, money, pct } from "../lib/format.js";
 import { upcomingByTeam } from "../lib/fixtures.js";
 import { xptsOver } from "../lib/data.js";
@@ -97,6 +98,8 @@ export function PlayersPage({ data }) {
   const [team, setTeam] = useState(0);                    // 0 = all
   const [maxPrice, setMaxPrice] = useState(0);            // 0 = any, otherwise tenths of £m
   const [showUnavailable, setShowUnavailable] = useState(false);
+  const [watchOnly, setWatchOnly] = useState(false);
+  const [watch, toggleWatch] = useWatchlist();
   const columns = useMemo(() => [...projectionColumns(data), ...COLUMNS], [data]);
   const defaultSort = { key: data.projections ? "xpts_span" : "total_points", dir: -1 };
   const [sort, setSort] = useState(defaultSort);   // dir: -1 high to low, 1 low to high
@@ -118,6 +121,7 @@ export function PlayersPage({ data }) {
       if (position && p.element_type !== position) return false;
       if (team && p.team !== team) return false;
       if (maxPrice && p.now_cost > maxPrice) return false;
+      if (watchOnly && !watch.has(p.id)) return false;
       if (q) {
         const haystack = `${p.web_name} ${p.first_name} ${p.second_name} ${data.teamById.get(p.team).name}`.toLowerCase();
         if (!haystack.includes(q)) return false;
@@ -134,7 +138,7 @@ export function PlayersPage({ data }) {
       return sort.dir * (x - y) || b.total_points - a.total_points;
     });
     return filtered;
-  }, [data, columns, query, position, team, maxPrice, showUnavailable, sort]);
+  }, [data, columns, query, position, team, maxPrice, showUnavailable, watchOnly, watch, sort]);
 
   // Any filter change starts the list from the top again.
   const change = (setter) => (value) => { setter(value); setLimit(PAGE_SIZE); };
@@ -148,8 +152,8 @@ export function PlayersPage({ data }) {
     });
     setLimit(PAGE_SIZE);
   };
-  const filtersOn = query || position || team || maxPrice || showUnavailable;
-  const reset = () => { setQuery(""); setPosition(0); setTeam(0); setMaxPrice(0); setShowUnavailable(false); setLimit(PAGE_SIZE); };
+  const filtersOn = query || position || team || maxPrice || showUnavailable || watchOnly;
+  const reset = () => { setQuery(""); setPosition(0); setTeam(0); setMaxPrice(0); setShowUnavailable(false); setWatchOnly(false); setLimit(PAGE_SIZE); };
 
   const header = (key, label, hint, cls = "num") => html`
     <th class=${cls} aria-sort=${sort.key === key ? (sort.dir === 1 ? "ascending" : "descending") : null}>
@@ -192,6 +196,10 @@ export function PlayersPage({ data }) {
         </select>
       </label>
       <label class="check">
+        <input type="checkbox" checked=${watchOnly} onChange=${(e) => change(setWatchOnly)(e.target.checked)} />
+        <span>Watchlist only${watch.size ? ` (${watch.size})` : ""}</span>
+      </label>
+      <label class="check">
         <input type="checkbox" checked=${showUnavailable} onChange=${(e) => change(setShowUnavailable)(e.target.checked)} />
         <span>Include players who have left</span>
       </label>
@@ -220,7 +228,8 @@ export function PlayersPage({ data }) {
                   <span class="player-cell">
                     <${Kit} data=${data} teamId=${p.team} goalkeeper=${p.element_type === 1} />
                     <span class="player-text">
-                      <span class="player-name">${p.web_name}<${StatusFlag} player=${p} /></span>
+                      <span class="player-name">${p.web_name}<${StatusFlag} player=${p} /><button class=${`star-btn ${watch.has(p.id) ? "is-on" : ""}`} onClick=${(e) => { e.stopPropagation(); toggleWatch(p.id); }}
+                    aria-pressed=${watch.has(p.id)} title=${watch.has(p.id) ? "Remove from watchlist" : "Add to watchlist"}>${watch.has(p.id) ? "★" : "☆"}</button></span>
                       <span class="player-meta"><span class=${`pos pos-${p.element_type}`}>${data.positionById.get(p.element_type).short}</span>${data.teamById.get(p.team).short_name}</span>
                     </span>
                   </span>

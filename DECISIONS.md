@@ -484,3 +484,14 @@ more exact, but it would roughly double the file for a what-if tool. Moves live
 in `plan.fixtureMoves = [{fixture, to}]` (to = null means "no date yet") and go
 through `makeContext`, so line-ups, the suggester and chip timing all see them;
 the pitch's opponent labels move too.
+
+## Plan comparison and watchlist (v0.15.0)
+
+**Compare plans** (planner panel, `components/plan-compare.js`): the open plan
+plus up to two saved ones, each evaluated with its own overrides and fixture
+moves; next 10 weeks with the best of each week highlighted, totals for those
+weeks and to GW38, and a "every planned move" list per plan (covers the
+backlog's "plan summary list"). **Watchlist** (`lib/watchlist.js`): stars on
+the Players page and in the planner's replacement list, "Watchlist only"
+filters in both. Kept in localStorage, not in plans: it's about players, not a
+plan, and it works the same on GitHub Pages.

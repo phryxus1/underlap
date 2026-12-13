@@ -10,6 +10,8 @@ import { IconSearch, IconClose } from "../components/icons.js";
 import { RateTeam, SolverPanel, TransferChipTiming } from "../components/solver-panel.js";
 import { ProjectionEditor } from "../components/projection-editor.js";
 import { FixtureMoves } from "../components/fixture-moves.js";
+import { PlanCompare } from "../components/plan-compare.js";
+import { useWatchlist } from "../lib/watchlist.js";
 import { loadSetting, saveSetting } from "../lib/storage.js";
 
 const SORT_WEEKS = 10;            // replacement list: sort by projected points over this many weeks
@@ -83,6 +85,8 @@ function Pitch({ data, week, ctx, opponents, selected, onSelect, subFrom, subTar
 function Replacements({ data, ctx, week, outId, bankBefore, sellPrice, onPick, onClose, onBan }) {
   const [query, setQuery] = useState("");
   const [affordable, setAffordable] = useState(true);
+  const [watchOnly, setWatchOnly] = useState(false);
+  const [watch, toggleWatch] = useWatchlist();
   const out = data.playerById.get(outId);
   const budget = bankBefore + sellPrice;
   const end = Math.min(ctx.events.length, week.index + SORT_WEEKS);
@@ -94,11 +98,12 @@ function Replacements({ data, ctx, week, outId, bankBefore, sellPrice, onPick, o
     return data.players
       .filter((p) => p.element_type === out.element_type && p.can_select && !week.squad.includes(p.id))
       .filter((p) => !affordable || p.now_cost <= budget)
+      .filter((p) => !watchOnly || watch.has(p.id))
       .filter((p) => !q || `${p.web_name} ${p.second_name} ${data.teamById.get(p.team).name}`.toLowerCase().includes(q))
       .map((p) => ({ p, horizon: remaining(p.id), next: ctx.xpts(p.id, week.index), clubFull: (clubs.get(p.team) || 0) >= data.rules.squad.team_limit }))
       .sort((a, b) => b.horizon - a.horizon)
       .slice(0, REPLACEMENTS_SHOWN);
-  }, [query, affordable, outId, week.event, budget]);
+  }, [query, affordable, watchOnly, watch, outId, week.event, budget]);
   const lastEvent = ctx.events[end - 1];
   return html`
     <section class="panel replace">
@@ -112,6 +117,7 @@ function Replacements({ data, ctx, week, outId, bankBefore, sellPrice, onPick, o
         <label class="search"><${IconSearch} /><span class="visually-hidden">Search players</span>
           <input type="search" placeholder="Search players or clubs" value=${query} onInput=${(e) => setQuery(e.target.value)} /></label>
         <label class="check"><input type="checkbox" checked=${affordable} onChange=${(e) => setAffordable(e.target.checked)} /><span>Only players I can afford</span></label>
+        <label class="check"><input type="checkbox" checked=${watchOnly} onChange=${(e) => setWatchOnly(e.target.checked)} /><span>Watchlist only</span></label>
       </div>
       <div class="table-scroll">
         <table class="data-table replace-table">
@@ -121,7 +127,8 @@ function Replacements({ data, ctx, week, outId, bankBefore, sellPrice, onPick, o
               <tr key=${p.id}>
                 <th scope="row" class="col-player"><span class="player-cell">
                   <${Kit} data=${data} teamId=${p.team} goalkeeper=${p.element_type === 1} />
-                  <span class="player-text"><span class="player-name">${p.web_name}</span>
+                  <span class="player-text"><span class="player-name">${p.web_name}<button class=${`star-btn ${watch.has(p.id) ? "is-on" : ""}`} onClick=${(e) => { e.stopPropagation(); toggleWatch(p.id); }}
+                    aria-pressed=${watch.has(p.id)} title=${watch.has(p.id) ? "Remove from watchlist" : "Add to watchlist"}>${watch.has(p.id) ? "★" : "☆"}</button></span>
                     <span class="player-meta">${data.teamById.get(p.team).short_name}${p.news ? ` · ${p.news}` : ""}</span></span></span></th>
                 <td class="num">${money(p.now_cost)}</td>
                 <td class="num">${dec(next, 1)}</td>
@@ -407,6 +414,7 @@ export function PlannerPage({ data }) {
           <${RateTeam} data=${data} ctx=${ctx} plan=${plan} fromEvent=${week.event} />
           <${TransferChipTiming} data=${data} ctx=${ctx} plan=${plan} fromEvent=${week.event} settings=${solverSettings} onApply=${applySolved} />
           <${FixtureMoves} data=${data} ctx=${ctx} plan=${plan} setPlan=${(p) => { setPlan(p); setDirty(true); }} />
+          <${PlanCompare} data=${data} plan=${plan} />
           <${ChipTiming} data=${data} ctx=${ctx} plan=${plan} onPick=${(ev, chip) => { setEvent(ev); const next = clonePlan(plan); next.weeks[ev] = { ...(next.weeks[ev] || { transfers: [] }), chip }; setPlan(next); setDirty(true); }} />
           <section class="panel">
             <header class="panel-head"><h2>Plan at a glance</h2></header>

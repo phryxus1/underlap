@@ -576,3 +576,12 @@ label.btn { cursor: pointer; }
 .proj-edit-weeks { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: var(--s1); margin: var(--s2) 0; }
 .proj-edit-weeks input { width: 100%; }
 .pcard.has-own .pcard-xp::after { content: "*"; color: var(--accent); margin-left: 1px; }
+
+/* 18. Watchlist stars and plan comparison (v0.15.0) */
+.star-btn { background: none; border: 0; padding: 0 0.2rem; margin-left: 0.2rem; cursor: pointer; color: var(--text-muted); font-size: 1rem; line-height: 1; }
+.star-btn.is-on { color: var(--accent); }
+.star-btn:hover { color: var(--accent); }
+.compare-table td small { display: block; font-size: 0.66rem; }
+.compare-total th, .compare-total td { border-top: 1px solid var(--line); }
+.compare-moves { margin-top: var(--s2); font-size: var(--size-sm); }
+.compare-moves summary { cursor: pointer; font-weight: 600; }

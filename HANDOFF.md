@@ -3,7 +3,7 @@
 Read this first if you are continuing the build. It is kept current at every
 checkpoint. The original brief is summarised in "Project brief" at the bottom.
 
-**State (v0.14.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
+**State (v0.15.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
 **phryxus1/underlap**. A GitHub Actions workflow fetches FPL data hourly and publishes `site/` to **GitHub Pages**
 (https://phryxus1.github.io/underlap/, repo made public by the user's choice) and, only if the Cloudflare secrets exist, to a
 Cloudflare Worker (optional; Refresh button and plan sync; edit key for writes); it is confirmed working up to the deploy step, which waits for the user's Cloudflare secrets
@@ -18,7 +18,7 @@ backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and pla
 - [ ] 2b. Only if the user later sets up Cloudflare: open the site, check the edit-key prompt, Refresh button progress, plan sync between two browsers, and that the hourly deadline runs appear in the Actions list on a deadline day (Worker cron). Check minutes used at github.com/settings/billing after a week.
 - [x] 3. 38-gameweek planner (brief 2b) (done v0.11.0, see DECISIONS): projections to GW38 with far weeks marked less certain, tabs for every remaining gameweek, solver horizon user-set (default 6–8, max ~12), totals/bank/FT to GW38, second-set chips from GW20 (chip windows from the API: first set GW1/2–19, second GW20–38).
 - [x] 4. Wildcard / Free Hit timing (done v0.12.0: `lib/solver/timing.js`, `TransferChipTiming` in solver-panel.js, node-tested in `tests/timing.test.js`).
-- [ ] 5. Then the M2/M3/M4 backlog below (editable xMins/xPts DONE v0.13.0, fixture-move what-if DONE v0.14.0; next: draft comparison + watchlist, player comparison charts, predicted line-ups, set-piece takers, blank/double overview, mini-league awards, following top managers, more animations).
+- [ ] 5. Then the M2/M3/M4 backlog below (editable xMins/xPts DONE v0.13.0, fixture-move what-if DONE v0.14.0, draft comparison + watchlist DONE v0.15.0; next: draft comparison + watchlist, player comparison charts, predicted line-ups, set-piece takers, blank/double overview, mini-league awards, following top managers, more animations).
 - [ ] 6. Optional: "Import projections (CSV)" and typed team-number overrides. Never scrape.
 
 ## Hosted mode (v0.10.0)
@@ -189,7 +189,7 @@ Extras from `FEATURES.md` (do after the core works):
 - [x] **Chip timing (partial, v0.9.1)**: `chipTiming()` in `plan.js` ranks gameweeks for Bench Boost (bench xPts) and Triple Captain (captain xPts) using the plan's own squads; "Chip timing" panel in the planner, click to apply. Node-tested. Still to do: Wildcard / Free Hit timing (needs a solve per candidate week). Original notes: for each chip still available, solve with that chip in each candidate gameweek (or let the model choose: add binary chip variables per week with "at most one per window") and show the best week and gain.
 - [ ] **Docs for M2**: README section "Using the planner" (plain steps: pick a gameweek tab, select a player, Transfer out, Suggest transfers, Use this plan, Save plan / Export), DATA_SCHEMA "Plan file format" (copy the comment at the top of `site/js/lib/plan.js`).
 
-- [ ] Side-by-side draft comparison; plan summary list of all planned moves; watchlist.
+- [x] (v0.15.0) Side-by-side draft comparison; plan summary list of all planned moves; watchlist.
 - [x] Editable projections per player (v0.13.0): `components/projection-editor.js`, overrides keyed by event in `plan.overrides`, `xptsForMinutes` / `modelXpts` / `ctx.isOwn` in plan.js. Possible extension: edit from the Players page too.
 - [x] (v0.14.0, `components/fixture-moves.js`, `movedXpts`/`fixturesByEvent` in plan.js) Move a fixture to another gameweek: recompute affected players' xPts in the browser. Needs per-fixture player xPts; simplest is to scale the player's gameweek xPts and move it, or extend `projections.json` with per-fixture values (decide and log).
 - [ ] Chip timing helper (solve once per candidate gameweek for each chip); captain picker.
