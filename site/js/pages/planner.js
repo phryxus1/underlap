@@ -57,9 +57,10 @@ function PlayerCard({ data, id, week, ctx, opponents, selected, onSelect }) {
 function Pitch({ data, week, ctx, opponents, selected, onSelect, subFrom, subTargets, onSub }) {
   const rows = data.rules.positions.map((pos) => week.lineup.filter((id) => data.playerById.get(id)?.element_type === pos.id));
   // Each card has FPL-style substitution arrows: press them, then press the green arrows on the player to swap with.
-  const card = (id) => {
+  // Cards drop into formation row by row when the gameweek changes (--row / --k set the stagger; CSS section 22).
+  const card = (id, k = 0) => {
     const state = subFrom == null ? "" : id === subFrom ? "is-sub-source" : subTargets.has(id) ? "is-sub-target" : "is-sub-dim";
-    return html`<div class=${`pcard-wrap ${state}`} key=${id}>
+    return html`<div class=${`pcard-wrap ${state}`} key=${id} style=${`--k:${k}`}>
       <button class="sub-btn" onClick=${() => onSub(id)} aria-label=${`Substitute ${data.playerById.get(id)?.web_name}`}
               title=${subFrom == null ? "Substitute" : id === subFrom ? "Cancel" : "Swap with this player"}>⇅</button>
       <${PlayerCard} data=${data} id=${id} week=${week} ctx=${ctx} opponents=${opponents}
@@ -74,10 +75,10 @@ function Pitch({ data, week, ctx, opponents, selected, onSelect, subFrom, subTar
           <path d="M0 300H400" /><circle cx="200" cy="300" r="48" />
         </g>
       </svg>
-      ${rows.map((ids) => html`<div class="pitch-row">${ids.map(card)}</div>`)}
+      ${rows.map((ids, r) => html`<div class="pitch-row" style=${`--row:${r}`}>${ids.map((id, k) => card(id, k))}</div>`)}
     </div>
-    <div class="bench" aria-label="Bench">
-      ${week.bench.map((id, i) => html`<div class="bench-slot"><span class="bench-no">${i === 0 ? "GK" : i}</span>${card(id)}</div>`)}
+    <div class="bench" aria-label="Bench" style="--row:4">
+      ${week.bench.map((id, i) => html`<div class="bench-slot"><span class="bench-no">${i === 0 ? "GK" : i}</span>${card(id, i)}</div>`)}
     </div>`;
 }
 
@@ -367,7 +368,7 @@ export function PlannerPage({ data }) {
           <div><dt>Transfers</dt><dd>${week.transfersMade}${week.hits ? html` <small class="bad">−${week.hitCost} pts</small>` : ""}</dd></div>
         </dl>
         ${week.problems.length > 0 && html`<div class="banner banner-warn inline-banner" role="alert"><p>${week.problems.join(" ")}</p></div>`}
-        <${Pitch} data=${data} week=${week} ctx=${ctx} opponents=${opponents} selected=${selected} onSelect=${onSelect}
+        <${Pitch} key=${week.event} data=${data} week=${week} ctx=${ctx} opponents=${opponents} selected=${selected} onSelect=${onSelect}
                   subFrom=${subFrom} subTargets=${subTargets} onSub=${onSub} />
         <p class="panel-note">Select a player for options. To substitute, press the ⇅ arrows on a player, then the green arrows on who to swap with.</p>
       </div>

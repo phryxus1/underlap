@@ -47,6 +47,10 @@ export function SolverPanel({ data, ctx, plan, fromEvent, onApply, settings, set
       ${(plan.solver?.locked?.length || plan.solver?.banned?.length) ? html`
         <p class="panel-note">${plan.solver.locked?.length ? `Keeping ${plan.solver.locked.map(name).join(", ")}. ` : ""}${plan.solver.banned?.length ? `Never buying ${plan.solver.banned.map(name).join(", ")}.` : ""}</p>` : null}
       <button class="btn btn-primary" onClick=${run} disabled=${busy} aria-busy=${busy}>${busy ? "Working… (you can keep using the page)" : "Suggest transfers"}</button>
+      ${busy && html`<div class="solver-working" role="status" aria-label="Solving">
+        <div class="timing-bar is-indeterminate"><i></i></div>
+        <div class="solver-dots" aria-hidden="true">${Array.from({ length: Math.min(12, s.horizon) }, (_, k) => html`<span style=${`--k:${k}`}>GW${fromEvent + k}</span>`)}</div>
+      </div>`}
       ${error && html`<p class="bad">${error}</p>`}
       ${result && html`
         <p class="panel-note">Solved in ${result.seconds.toFixed(1)} s.</p>

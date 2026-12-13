@@ -3,6 +3,7 @@ import { html, useEffect, useState } from "../lib/preact.js";
 import { dateTime, int } from "../lib/format.js";
 import { getServerStatus, startTop1k, unpack } from "../lib/data.js";
 import { CHIP_LABELS } from "../lib/plan.js";
+import { Following } from "../components/following.js";
 
 export function TemplatePage({ data }) {
   const t = data.top1k;
@@ -58,5 +59,6 @@ export function TemplatePage({ data }) {
           </div>
           <p class="panel-note">Effective ownership over 100% means these managers gain on you every time he scores if you don't own or captain him.</p>
         </section>
-      </div>`}`;
+      </div>`}
+    <${Following} data=${data} />`;
 }

@@ -2,6 +2,7 @@
 import { html } from "../lib/preact.js";
 import { int } from "../lib/format.js";
 import { LeagueOwnership } from "../components/rivals.js";
+import { LeagueAwards } from "../components/awards.js";
 
 export function LeaguePage({ data }) {
   const lg = data.league;
@@ -31,6 +32,7 @@ export function LeaguePage({ data }) {
         })}</tbody>
       </table>
     </div>
+    <${LeagueAwards} data=${data} />
     ${data.rivals ? html`<${LeagueOwnership} data=${data} />`
       : html`<p class="model-note">Refresh the data to download your rivals' squads for ownership, captains and differentials.</p>`}`;
 }

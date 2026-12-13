@@ -513,3 +513,29 @@ plan, and it works the same on GitHub Pages.
   (`blank_teams`, `double_teams`) and undated fixtures, with which of the user's
   players each affects. None exist yet this season (checked 13 Dec), so it
   points to the planner's what-if.
+
+## Mini-league awards (v0.17.0)
+
+League page panel for the current gameweek: manager of the week, wooden spoon,
+biggest climber and faller (league table), captain genius and fail (captain's
+live points x multiplier), bench of the week, hit taker, biggest squad value,
+chips played. Rival squads now carry the picks reply's `entry_history` (one
+extra small object per rival; no new requests). The user's own squad is added
+from `my_team` because rival fetching skips the user. Season-long awards
+(most points from captains, etc.) would need every rival's picks for every past
+week: 29 x 15 requests, so not done; noted in HANDOFF.
+
+## Following managers and animations (v0.17.0)
+
+**Following:** config `follow = {ids, auto_top: 5, max: 20}`. The browser can't
+call FPL, so the list lives in `config.json` (editable on GitHub's website) and
+the pipeline fetches `entry/{id}/` + current picks for each (about 12 requests
+an hour with the default). `auto_top` follows the overall league's current
+top 5 (one extra standings request) so the panel is useful with no setup.
+Shown on the Top 1K page: rank, GW points, captain, chip, hits, squad overlap
+with the user, expandable squad.
+
+**Animations:** planner cards drop into formation row by row when the gameweek
+tab changes (the pitch is keyed by gameweek; stagger from `--row` / `--k`);
+the transfer suggester shows a sliding bar and pulsing gameweek chips while
+it solves. Both are CSS only, so `prefers-reduced-motion` removes them.

@@ -3,12 +3,12 @@
 Read this first if you are continuing the build. It is kept current at every
 checkpoint. The original brief is summarised in "Project brief" at the bottom.
 
-**State (v0.16.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
+**State (v0.17.0, 13 Dec 2026, GW15 in progress, GW16 next):** v0.9.2 plus hosted mode. The code is in the private repo
 **phryxus1/underlap**. A GitHub Actions workflow fetches FPL data hourly and publishes `site/` to **GitHub Pages**
 (https://phryxus1.github.io/underlap/, repo made public by the user's choice) and, only if the Cloudflare secrets exist, to a
 Cloudflare Worker (optional; Refresh button and plan sync; edit key for writes); it is confirmed working up to the deploy step, which waits for the user's Cloudflare secrets
 (`SETUP_WEBSITE.md`). Real data to GW15 checked: no page errors, free-transfer estimate matches every real week,
-backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and planner run to GW38 with far weeks faded and the second chip set from GW20. **Next:** the unchecked items under "Next, in order" below.
+backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and planner run to GW38 with far weeks faded and the second chip set from GW20. **Next:** item 6 (optional CSV import) and the remaining unchecked boxes below. Following managers is untested against real FPL replies until the first hourly run after v0.17.0: check `following.json` via the ci-data branch.
 
 ## Next, in order (the brief's section 4; "continue" = first unchecked)
 
@@ -18,7 +18,7 @@ backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and pla
 - [ ] 2b. Only if the user later sets up Cloudflare: open the site, check the edit-key prompt, Refresh button progress, plan sync between two browsers, and that the hourly deadline runs appear in the Actions list on a deadline day (Worker cron). Check minutes used at github.com/settings/billing after a week.
 - [x] 3. 38-gameweek planner (brief 2b) (done v0.11.0, see DECISIONS): projections to GW38 with far weeks marked less certain, tabs for every remaining gameweek, solver horizon user-set (default 6–8, max ~12), totals/bank/FT to GW38, second-set chips from GW20 (chip windows from the API: first set GW1/2–19, second GW20–38).
 - [x] 4. Wildcard / Free Hit timing (done v0.12.0: `lib/solver/timing.js`, `TransferChipTiming` in solver-panel.js, node-tested in `tests/timing.test.js`).
-- [ ] 5. Then the M2/M3/M4 backlog below (editable xMins/xPts DONE v0.13.0, fixture-move what-if DONE v0.14.0, draft comparison + watchlist DONE v0.15.0, player comparison charts + predicted line-ups + set-piece takers + blank/double overview DONE v0.16.0; next: mini-league awards, following top managers, more animations).
+- [x] 5. Then the M2/M3/M4 backlog below (editable xMins/xPts DONE v0.13.0, fixture-move what-if DONE v0.14.0, draft comparison + watchlist DONE v0.15.0, player comparison charts + predicted line-ups + set-piece takers + blank/double overview DONE v0.16.0, mini-league awards (gameweek only; season-long would need every rival's past picks) DONE v0.17.0, following top managers + pitch/solver animations DONE v0.17.0). Backlog from the brief is complete; see item 6 and the unchecked boxes below for what's left.
 - [ ] 6. Optional: "Import projections (CSV)" and typed team-number overrides. Never scrape.
 
 ## Hosted mode (v0.10.0)

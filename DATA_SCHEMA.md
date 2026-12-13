@@ -264,6 +264,9 @@ Squads of mini-league members for `meta.current_event` (your own included when c
  "entries": {"17823": {"active_chip": null, "picks": [[109, 1, false, false], ...15]}, ...}}
 ```
 
+Each entry also has `history`: `{points, event_transfers, event_transfers_cost, points_on_bench, value, bank, overall_rank}`
+for that gameweek (from the picks reply's `entry_history`; v0.17.0).
+
 ## top1k.json
 
 Written by the optional background job `pipeline/top1k.py` (not by the normal build, so it may be missing from `meta.files`; the site tries to load it anyway).
@@ -295,3 +298,10 @@ Sketches so later milestones stay consistent. Finalise each when it is built.
 - **prices.json** (M3): per-player price-change estimate plus history rolled up from `history/snapshots/`.
 - **top1k.json** (M3, optional heavy job): `{"sample_size", "sampled_at", "event", "ownership": {player_id: pct}, "captaincy": {...}, "effective_ownership": {...}, "template": [15 player IDs]}`.
 - **rivals.json** (M3): picks for each mini-league entry for the current event.
+
+## following.json (v0.17.0)
+
+Managers from config `follow` (`ids`, plus the overall league's top `auto_top`; at most `max`) for the current event.
+`{"event": 15, "fields": ["element","multiplier","is_captain","is_vice_captain"], "managers": [{"id", "name", "player_name",
+"overall_rank", "total_points", "event_points", "event_transfers", "event_transfers_cost", "points_on_bench", "value", "bank",
+"active_chip", "picks": [[...fields]]}]}`. Absent until the first fetch with the feature on.

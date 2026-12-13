@@ -220,5 +220,28 @@ def fetch_all(cfg, source, cache_dir, progress=None):
             grab(f"entry/{entry}/event/{current['id']}/picks/", "Rival squads",
                  immutable=current["id"] in finished_ids)
 
+    # 7. managers to follow: the user's chosen IDs plus the overall league's current top N
+    if current:
+        for entry in followed_ids(cfg, cache_dir, grab, team_id):
+            grab(f"entry/{entry}/", "Managers you follow")
+            grab(f"entry/{entry}/event/{current['id']}/picks/", "Managers you follow",
+                 immutable=current["id"] in finished_ids)
+
     report["finished_at"] = now_iso()
     return report
+
+
+def followed_ids(cfg, cache_dir, grab=None, team_id=None):
+    """IDs to follow: config "follow.ids" first, then the overall league's top "follow.auto_top"
+    (fetched with `grab` when given, else read from the cache), capped at "follow.max"."""
+    follow = cfg.get("follow") or {}
+    ids = [int(i) for i in follow.get("ids") or [] if str(i).isdigit()]
+    top = int(follow.get("auto_top") or 0)
+    if top:
+        path = "leagues-classic/314/standings/"
+        data = grab(path, "Top managers overall", page=1, params={"page_standings": 1}) if grab \
+            else read_json(Path(cache_dir) / endpoint_filename(path, 1))
+        for row in ((data or {}).get("standings", {}).get("results") or [])[:top]:
+            if row["entry"] not in ids:
+                ids.append(row["entry"])
+    return [i for i in ids if i != team_id][: int(follow.get("max") or 20)]

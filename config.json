@@ -32,6 +32,12 @@
     "defensive_contribution_threshold": { "GKP": null, "DEF": 10, "MID": 12, "FWD": 12 }
   },
 
+  "follow": {
+    "ids": [],
+    "auto_top": 5,
+    "max": 20
+  },
+
   "heavy_jobs": {
     "top1k_sample": {
       "enabled": false,

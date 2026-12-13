@@ -59,11 +59,12 @@ export async function loadData() {
   const meta = await loadJSON("meta");
   const has = (name) => (meta.files || []).includes(name);
   const optional = (name) => (has(name) ? loadJSON(name) : Promise.resolve(null));
-  const [status, rules, teams, players, fixtures, gameweeks, myTeam, league, live, projections, priceHistory, rivals, top1k] = await Promise.all([
+  const [status, rules, teams, players, fixtures, gameweeks, myTeam, league, live, projections, priceHistory, rivals, top1k, following] = await Promise.all([
     loadJSON("status").catch(() => null),
     loadJSON("rules"), loadJSON("teams"), loadJSON("players"), loadJSON("fixtures"), loadJSON("gameweeks"),
     optional("my_team"), optional("league"), optional("live"), optional("projections"), optional("price_history"), optional("rivals"),
     loadJSON("top1k").catch(() => null),            // written by a background job, so not always listed in meta.files
+    optional("following"),
   ]);
   const playerList = unpack(players);
   return {
@@ -75,6 +76,7 @@ export async function loadData() {
     priceHistory,
     rivals,
     top1k,
+    following,
     // Lookups used all over the site:
     teamById: new Map(teams.map((t) => [t.id, t])),
     playerById: new Map(playerList.map((p) => [p.id, p])),

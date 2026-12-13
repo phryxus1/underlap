@@ -390,16 +390,56 @@ def build_all(cfg, cache_dir=None, data_dir=None, source="live", extra_files=())
                 for row in league["standings"]:
                     raw = cached(f"entry/{row['entry']}/event/{current}/picks/")
                     if raw:
+                        eh = raw.get("entry_history") or {}
                         squads[str(row["entry"])] = {
                             "active_chip": raw.get("active_chip"),
+                            # gameweek summary, used by the League page's awards
+                            "history": {k: eh.get(k) for k in ("points", "event_transfers", "event_transfers_cost",
+                                                                "points_on_bench", "value", "bank", "overall_rank")},
                             "picks": [[p["element"], p["multiplier"], p["is_captain"], p["is_vice_captain"]] for p in raw["picks"]],
                         }
                 if squads:
                     out["rivals"] = {"event": current, "fields": ["element", "multiplier", "is_captain", "is_vice_captain"],
                                      "entries": squads}
 
+    if current:
+        following = build_following(cfg, cache_dir, current)
+        if following:
+            out["following"] = following
+
     files = sorted(set(out) | set(extra_files))
     out["meta"]["files"] = files                   # lets the front end know what exists
     for name, data in out.items():
         write_json(data_dir / f"{name}.json", data)
     return files
+
+
+def build_following(cfg, cache_dir, event):
+    """Managers the user follows (config "follow"): name, ranks and their squad for `event`."""
+    from .fetch import followed_ids
+    cached = lambda path: read_json(Path(cache_dir) / endpoint_filename(path))
+    managers = []
+    for entry_id in followed_ids(cfg, cache_dir, team_id=cfg.get("team_id")):
+        entry = cached(f"entry/{entry_id}/")
+        picks = cached(f"entry/{entry_id}/event/{event}/picks/")
+        if not entry or not picks:
+            continue
+        eh = picks.get("entry_history") or {}
+        managers.append({
+            "id": entry_id,
+            "name": entry.get("name"),
+            "player_name": f"{entry.get('player_first_name', '')} {entry.get('player_last_name', '')}".strip(),
+            "overall_rank": entry.get("summary_overall_rank"),
+            "total_points": entry.get("summary_overall_points"),
+            "event_points": eh.get("points"),
+            "event_transfers": eh.get("event_transfers"),
+            "event_transfers_cost": eh.get("event_transfers_cost"),
+            "points_on_bench": eh.get("points_on_bench"),
+            "value": eh.get("value"),
+            "bank": eh.get("bank"),
+            "active_chip": picks.get("active_chip"),
+            "picks": [[p["element"], p["multiplier"], p["is_captain"], p["is_vice_captain"]] for p in picks.get("picks", [])],
+        })
+    if not managers:
+        return None
+    return {"event": event, "fields": ["element", "multiplier", "is_captain", "is_vice_captain"], "managers": managers}

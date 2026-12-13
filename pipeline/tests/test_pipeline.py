@@ -342,3 +342,28 @@ class SnapshotAndRefreshTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FollowingTests(unittest.TestCase):
+    def test_followed_ids_and_build(self):
+        import tempfile
+        from pathlib import Path
+        from pipeline.build import build_following
+        from pipeline.fetch import endpoint_filename, followed_ids
+        from pipeline.jsonio import write_json
+        cfg = {"team_id": 1738, "follow": {"ids": [11, "22", "x"], "auto_top": 2, "max": 3}}
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            write_json(cache / endpoint_filename("leagues-classic/314/standings/", 1),
+                       {"standings": {"results": [{"entry": 1738}, {"entry": 33}, {"entry": 44}]}})
+            self.assertEqual(followed_ids(cfg, cache, team_id=1738), [11, 22, 33])
+            write_json(cache / endpoint_filename("entry/11/"), {"name": "Eleven", "player_first_name": "A", "player_last_name": "B",
+                                                              "summary_overall_rank": 5, "summary_overall_points": 900})
+            write_json(cache / endpoint_filename("entry/11/event/15/picks/"), {
+                "active_chip": "bboost", "entry_history": {"points": 80, "event_transfers_cost": 4},
+                "picks": [{"element": 1, "multiplier": 2, "is_captain": True, "is_vice_captain": False}]})
+            out = build_following(cfg, cache, 15)
+            self.assertEqual(len(out["managers"]), 1)            # 22 and 33 have nothing cached
+            m = out["managers"][0]
+            self.assertEqual((m["name"], m["player_name"], m["event_points"], m["active_chip"]), ("Eleven", "A B", 80, "bboost"))
+            self.assertEqual(m["picks"], [[1, 2, True, False]])
