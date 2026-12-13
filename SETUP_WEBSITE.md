@@ -1,17 +1,49 @@
 # Putting Underlap online (one-time setup)
 
-Underlap's code is already in your private GitHub repository
-**github.com/phryxus1/underlap**. GitHub downloads the FPL data every 3 hours
-(hourly in the 24 hours before a deadline) and sends the site to Cloudflare,
-which hosts it at an address like `https://underlap.<your-name>.workers.dev`.
-Anyone with that address can view the site (search engines are told not to
-list it), so just don't share it. Everything here is free; nothing needs a credit card.
+Underlap's code is in your GitHub repository **github.com/phryxus1/underlap**.
+Every hour, GitHub downloads the FPL data, rebuilds the site and publishes it
+with **GitHub Pages** at:
 
-You do these steps once, in a web browser. They are the same on Windows and Mac.
-Allow about 15 minutes. Keep a text file open (Notepad on Windows, TextEdit on
-Mac) to paste things into as you go; delete it at the end.
+**https://phryxus1.github.io/underlap/**
+
+Anyone with that address can open it (search engines are told not to list it),
+so just don't share it. It's free and needs no other accounts. The steps are the
+same on Windows and Mac and take about 3 minutes.
+
+## Turn on GitHub Pages (3 minutes)
+
+GitHub only hosts Pages for free from a **public** repository, so the first step makes the code public.
+Nothing secret is in it (checked: no tokens, passwords or email addresses in any version).
+
+1. Go to <https://github.com/phryxus1/underlap/settings>.
+2. Scroll to the bottom, to **Danger Zone**. Click **Change visibility** → **Change to public**.
+   Click through the confirmations (GitHub asks you to type `phryxus1/underlap` and may ask for your password or a code).
+3. Go to <https://github.com/phryxus1/underlap/settings/pages>.
+4. Under **Build and deployment** → **Source**, choose **GitHub Actions**. (There's nothing else to set.)
+5. Go to <https://github.com/phryxus1/underlap/actions/workflows/refresh.yml>, click **Run workflow** (on the right),
+   then the green **Run workflow** button.
+6. Wait about 3 minutes until the run has a green tick, then open **https://phryxus1.github.io/underlap/** on your
+   laptop and your phone and bookmark it.
+
+If the run shows a red cross, tell Claude "the run failed" and paste the red error line.
+
+### Day to day on GitHub Pages
+
+- **Data refreshes by itself every hour.** The top bar shows "Updated … ago · refreshes every hour".
+  There is no Refresh button on GitHub Pages (a public page can't safely start a run). To force one now,
+  use step 5 above.
+- **Saved plans stay in each browser.** Use **Export** on one device and **Import** on the other to move a plan.
+- **The laptop version still works**: on the repo page, green **Code** button → **Download ZIP**, then use
+  `start.bat` / `start.command` as before.
 
 ---
+
+# Optional, later: Cloudflare hosting (Refresh button and plan syncing)
+
+Only if you want the **Refresh data** button and saved plans that follow you between devices. It can run
+alongside GitHub Pages; nothing above changes. Allow about 15 minutes.
+
+Keep a text file open (Notepad on Windows, TextEdit on Mac) to paste things into as you go; delete it at the end.
 
 ## Part 1. Make a Cloudflare account (5 minutes)
 
@@ -67,7 +99,7 @@ Refresh or save a plan, then remembers it.
    - `EDIT_KEY`
 4. You should now see four secrets listed. Delete your text file.
 
-## Part 6. Start the first run (2 minutes, then wait about 3)
+## Part 6. Run it (2 minutes, then wait about 3)
 
 1. Go to <https://github.com/phryxus1/underlap/actions/workflows/refresh.yml>.
 2. Click **Run workflow** (on the right), then the green **Run workflow** button.
@@ -77,15 +109,12 @@ Refresh or save a plan, then remembers it.
 
 If the run shows a red cross, tell Claude "the first run failed" and paste the red error line.
 
----
+## Day to day on Cloudflare
 
-## Day to day
-
-- **Data refreshes by itself** every 3 hours, hourly in the 24 hours before a deadline, and once a day
-  with the top-1K sample. The top bar shows "Updated … ago"; hover over it for the schedule.
+- **Data refreshes by itself** every hour, plus once a day with the top-1K sample.
 - **Refresh data** on the site asks GitHub for a run right now. It takes 2–3 minutes; the button shows each step.
   The first time on each device it asks for your edit key. It won't start a new run within 5 minutes of the last one.
-- **Saved plans** follow you between your laptop and phone (they're stored in the private repo, in `plans/plans.json`).
+- **Saved plans** follow you between your laptop and phone (they're stored in the repo, in `plans/plans.json`, so anyone who can see the repo can see them).
   Export / Import still work as before.
 - **The laptop version still works**: download the repo as a zip (on the repo page: green **Code** button →
   **Download ZIP**) and use `start.bat` / `start.command` as before.
@@ -109,6 +138,9 @@ You chose to leave the site open to view. If you change your mind, either:
 
 ## Free limits (checked December 2026)
 
-- GitHub Actions, private repo: 2,000 minutes a month. Underlap uses about 1,000.
+- GitHub Actions: unlimited minutes for a public repository. (If you ever make it private again, the free
+  allowance is 2,000 minutes a month and the hourly schedule would use too many: change the first `cron`
+  line in `.github/workflows/refresh.yml` to `"10 */3 * * *"`. GitHub Pages also stops working for private repos
+  on the free plan, so use the Cloudflare hosting instead.)
 - Cloudflare Workers free plan: 100,000 requests a day. Opening the site is roughly 60 requests.
 - If you ever see "spending limit" or "minutes used up" from GitHub, the site just keeps the last data until the next month.

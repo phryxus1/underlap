@@ -406,3 +406,36 @@ GW1/2–19, second GW20–38). `availableChips` already checked windows, so a
 first-set Wildcard doesn't use the second; a node test now proves it with the
 real windows, plus a full plan with all four second-set chips to GW38. The
 planner flags GW20 "Chips reset" and explains it in the week panel.
+
+## Hosting, revised: public repo + GitHub Pages first (v0.12.0, 13 Dec 2026)
+
+**Anish's decision:** no Cloudflare for now. The repo is made public and the
+workflow publishes `site/` to GitHub Pages at https://phryxus1.github.io/underlap/.
+The Cloudflare Worker hosting stays in the repo, working and documented as an
+optional later step in `SETUP_WEBSITE.md`; the workflow still deploys there too
+whenever the `CLOUDFLARE_*` secrets exist.
+
+- **Why it's acceptable:** the site holds only public FPL data, and Anish won't
+  share the address. GitHub Pages for private repos needs a paid plan.
+- **Checked before going public:** every commit and file was scanned for tokens,
+  keys and email addresses; there were none (only the guide's text "starts with
+  `github_pat_`"). Commit author is Claude's noreply address. The data files do
+  carry names that FPL itself publishes (Anish's manager name, mini-league
+  members), the same as anyone can see on the FPL site.
+- **Visibility and the Pages source can't be changed from the build workspace**
+  (GitHub settings writes are blocked there), so they are the user's three clicks
+  in `SETUP_WEBSITE.md`.
+- **Hourly refresh.** Public repos have unlimited Actions minutes, so the cron is
+  now every hour (`10 * * * *`) and the Worker's deadline-day extra runs switch
+  themselves off (`GITHUB_SCHEDULE_EVERY_H = 1`). About 35 FPL requests an hour.
+  The daily top-1K sample keeps running.
+- **No Refresh button on Pages.** There is no server, so `/api/status` 404s and
+  the button hides itself (existing behaviour). The top bar reads "Updated X ago ·
+  refreshes every hour", from `meta.refresh_schedule`, which the workflow sets
+  through the `UNDERLAP_SCHEDULE` environment variable.
+- **Plans stay in localStorage** with export/import on Pages (`syncPlans()` sees no
+  `/api/plans` and does nothing).
+- **noindex on Pages:** the page's meta tag plus a `robots.txt` that disallows
+  everything (Pages can't send headers).
+- **Pages artifact** is a copy of `site/` without `js/tests` (`_site/`, with
+  `.nojekyll`), deployed by a second job with `actions/deploy-pages`.

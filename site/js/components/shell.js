@@ -36,10 +36,13 @@ function ThemePicker() {
 
 function RefreshControl({ data, refresh }) {
   const updated = data.meta.data_fetched_at;
-  const label = data.meta.source === "sample" ? "Sample data" : `Updated ${timeAgo(updated)}`;
+  const schedule = refresh.schedule || data.meta.refresh_schedule || "";
+  // On GitHub Pages there is no server, so no button: say when the data updates instead.
+  const label = data.meta.source === "sample" ? "Sample data"
+    : `Updated ${timeAgo(updated)}${!refresh.available && data.meta.refresh_schedule ? ` · refreshes ${data.meta.refresh_schedule}` : ""}`;
   return html`
     <div class="refresh">
-      <span class="refresh-time" title=${`Data from ${dateTime(updated)}` + (refresh.schedule ? `. Refreshes automatically ${refresh.schedule}.` : "")}>
+      <span class="refresh-time" title=${`Data from ${dateTime(updated)}` + (schedule ? `. Refreshes automatically ${schedule}.` : "")}>
         ${refresh.running ? refresh.label || "Refreshing" : refresh.label || label}
       </span>
       ${refresh.available && html`

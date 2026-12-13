@@ -6,6 +6,7 @@ Output: site/data/*.json   -- every file's shape is documented in DATA_SCHEMA.md
 Each build_* function is pure (dicts in, dict out) so it is easy to unit test.
 build_all() is the only function that touches the disk.
 """
+import os
 import re
 from pathlib import Path
 
@@ -284,6 +285,8 @@ def build_meta(bootstrap, cfg, source, fetched_at):
         "generated_at": now_iso(),
         "data_fetched_at": fetched_at,
         "source": source,                               # "live" or "sample"
+        # Set by the hosting workflow (UNDERLAP_SCHEDULE env var), e.g. "every hour"; empty on the laptop.
+        "refresh_schedule": os.environ.get("UNDERLAP_SCHEDULE", ""),
         "season": season_label(bootstrap),
         "current_event": current["id"] if current else None,
         "current_event_finished": bool(current and current.get("finished")),

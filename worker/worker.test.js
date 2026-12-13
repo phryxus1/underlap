@@ -64,11 +64,12 @@ test("Cloudflare Access token: checked signature, issuer, expiry and email", asy
 
 test("extra refreshes only in the 24 hours before a deadline, never on GitHub's own hours", () => {
   const gws = [{ deadline_time: "2026-12-26T11:00:00Z" }, { deadline_time: "2026-12-29T18:30:00Z" }];
-  assert.equal(wantExtraRefresh(gws, new Date("2026-12-25T14:40:00Z")), true);
-  assert.equal(wantExtraRefresh(gws, new Date("2026-12-25T15:40:00Z")), false);   // 15 % 3 == 0
-  assert.equal(wantExtraRefresh(gws, new Date("2026-12-24T10:40:00Z")), false);   // 48 h away
-  assert.equal(wantExtraRefresh(gws, new Date("2026-12-26T11:40:00Z")), false);   // next is 3 days away
-  assert.equal(wantExtraRefresh([], new Date()), false);
+  assert.equal(wantExtraRefresh(gws, new Date("2026-12-25T14:40:00Z"), 3), true);
+  assert.equal(wantExtraRefresh(gws, new Date("2026-12-25T15:40:00Z"), 3), false);   // 15 % 3 == 0
+  assert.equal(wantExtraRefresh(gws, new Date("2026-12-24T10:40:00Z"), 3), false);   // 48 h away
+  assert.equal(wantExtraRefresh(gws, new Date("2026-12-26T11:40:00Z"), 3), false);   // next is 3 days away
+  assert.equal(wantExtraRefresh([], new Date(), 3), false);
+  assert.equal(wantExtraRefresh(gws, new Date("2026-12-25T14:40:00Z")), false, "hourly GitHub schedule: never needed");
 });
 
 test("serves the site with noindex once the password is given; API refuses foreign POSTs", async () => {

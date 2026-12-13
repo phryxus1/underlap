@@ -21,7 +21,7 @@ const PLANS_PATH = "plans/plans.json";
 const PLANS_MAX_BYTES = 900_000;          // GitHub's contents API is happy well past this; keeps the file sane
 const POLL_MS = 8000;                     // the site asks for progress this often while a refresh runs
 const DEADLINE_WINDOW_H = 24;             // hourly refreshes start this long before a deadline
-const GITHUB_SCHEDULE_EVERY_H = 3;        // must match the cron in .github/workflows/refresh.yml
+const GITHUB_SCHEDULE_EVERY_H = 1;        // must match the cron in .github/workflows/refresh.yml (hourly: no extra runs needed)
 const REFRESH_COOLDOWN_MIN = 5;           // a new manual refresh is refused this soon after the last run started
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
@@ -186,7 +186,7 @@ async function handleApi(request, env, url) {
       refreshing: busy,
       progress: { label: busy ? await currentStep(env, run) : "" },
       last_run: run ? { status: run.status, conclusion: run.conclusion, started_at: run.run_started_at, url: run.html_url } : null,
-      schedule: `every ${GITHUB_SCHEDULE_EVERY_H} hours, hourly in the ${DEADLINE_WINDOW_H} hours before a deadline`,
+      schedule: GITHUB_SCHEDULE_EVERY_H === 1 ? "every hour" : `every ${GITHUB_SCHEDULE_EVERY_H} hours, hourly in the ${DEADLINE_WINDOW_H} hours before a deadline`,
       plans_sync: true,
       edit_key: !!env.EDIT_KEY,
       top1k: { running: false, enabled: true, hosted: true },
@@ -248,8 +248,8 @@ async function handleApi(request, env, url) {
  * Should this hour get an extra refresh? Yes when the next deadline is less than
  * DEADLINE_WINDOW_H away and GitHub's own 3-hourly schedule isn't already running this hour.
  */
-export function wantExtraRefresh(gameweeks, now = new Date()) {
-  if (now.getUTCHours() % GITHUB_SCHEDULE_EVERY_H === 0) return false;
+export function wantExtraRefresh(gameweeks, now = new Date(), everyH = GITHUB_SCHEDULE_EVERY_H) {
+  if (now.getUTCHours() % everyH === 0) return false;
   const next = (gameweeks || [])
     .map((g) => Date.parse(g.deadline_time))
     .filter((t) => t > now.getTime())

@@ -1,18 +1,19 @@
-# Underlap: download FPL data, build the site, deploy it to Cloudflare.
+# Underlap: download FPL data, build the site, publish it.
+#
+# Publishes to GitHub Pages (public repo: free, unlimited Actions minutes). If the CLOUDFLARE_* secrets
+# exist it ALSO deploys to the Cloudflare Worker (the optional hosting in SETUP_WEBSITE.md).
 #
 # When it runs:
-#   - every 3 hours (GitHub's schedule; can start up to ~30 minutes late at busy times)
-#   - hourly in the 24 hours before a deadline (the Cloudflare Worker asks for those runs)
+#   - every hour at :10 (GitHub's schedule; can start up to ~30 minutes late at busy times)
 #   - once a day at 05:25 UTC with the top-1K sample, which also saves the day's price snapshot to the repo
-#   - when the site's "Refresh data" button is pressed, or "Run workflow" on GitHub
+#   - "Run workflow" on GitHub (or the Refresh button in Cloudflare hosting)
 #   - when code is pushed to main
-# Budget: about 2 minutes a normal run, about 10 with the top-1K sample: roughly 1,000 of the
-# 2,000 free minutes a month for private repos. See DECISIONS.md, "Hosting".
+# See DECISIONS.md, "Hosting".
 name: Refresh and deploy
 
 on:
   schedule:
-    - cron: "10 */3 * * *"
+    - cron: "10 * * * *"
     - cron: "25 5 * * *"
   workflow_dispatch:
     inputs:
@@ -34,6 +35,8 @@ concurrency:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   refresh:
@@ -41,6 +44,7 @@ jobs:
     timeout-minutes: 25
     env:
       UNDERLAP_SKIP_VENV: "1"
+      UNDERLAP_SCHEDULE: "every hour"
       DAILY: ${{ github.event.schedule == '25 5 * * *' || inputs.top1k == true }}
     steps:
       - uses: actions/checkout@v4
@@ -80,7 +84,18 @@ jobs:
             site/data/top1k.json
           key: fpl-${{ github.run_id }}
 
-      - name: Deploy to Cloudflare
+      - name: Prepare the GitHub Pages files
+        run: |
+          rm -rf _site && cp -r site _site
+          rm -rf _site/js/tests _site/js/package.json _site/.assetsignore
+          touch _site/.nojekyll
+
+      - name: Upload the site for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to Cloudflare (optional)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -91,7 +106,7 @@ jobs:
           ALLOWED_EMAILS: ${{ vars.ALLOWED_EMAILS }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID secrets aren't set yet, so nothing was deployed. See SETUP_WEBSITE.md."
+            echo "No Cloudflare secrets: skipping the optional Cloudflare deploy."
             exit 0
           fi
           python3 tools/ci.py secrets
@@ -132,3 +147,16 @@ jobs:
         run: |
           echo "::error::The FPL API couldn't be reached from GitHub, so the site still shows older data. See the 'Check the download' step."
           exit 1
+
+  pages:
+    needs: refresh
+    if: always() && needs.refresh.result != 'cancelled' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
