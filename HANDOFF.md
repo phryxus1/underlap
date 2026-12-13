@@ -14,7 +14,7 @@ backtest GW4–14 still beats form in all 11 weeks. v0.11.0: projections and pla
 
 - [x] 1. Unpack, run tests, fetch GW16-era data, check everything works (done 13 Dec; nothing stale needed code changes).
 - [x] 2. Website deployment: Worker + workflow + setup guide (done; user still has to do `SETUP_WEBSITE.md`).
-- [ ] 2a. User makes the repo public and sets Pages source to GitHub Actions (SETUP_WEBSITE.md top section; settings writes are blocked from the build workspace). Then check the Pages URL loads with live data.
+- [x] 2a. (done 13 Dec, live) User makes the repo public and sets Pages source to GitHub Actions (SETUP_WEBSITE.md top section; settings writes are blocked from the build workspace). Then check the Pages URL loads with live data.
 - [ ] 2b. Only if the user later sets up Cloudflare: open the site, check the edit-key prompt, Refresh button progress, plan sync between two browsers, and that the hourly deadline runs appear in the Actions list on a deadline day (Worker cron). Check minutes used at github.com/settings/billing after a week.
 - [x] 3. 38-gameweek planner (brief 2b) (done v0.11.0, see DECISIONS): projections to GW38 with far weeks marked less certain, tabs for every remaining gameweek, solver horizon user-set (default 6–8, max ~12), totals/bank/FT to GW38, second-set chips from GW20 (chip windows from the API: first set GW1/2–19, second GW20–38).
 - [x] 4. Wildcard / Free Hit timing (done v0.12.0: `lib/solver/timing.js`, `TransferChipTiming` in solver-panel.js, node-tested in `tests/timing.test.js`).
